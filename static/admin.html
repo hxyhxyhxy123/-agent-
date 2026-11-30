@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SuperBiz · 商家运营后台</title>
+<link rel="stylesheet" href="/static/styles.css">
+<link rel="stylesheet" href="/static/admin.css">
+<script src="https://cdn.jsdelivr.net/npm/marked@11.1.1/marked.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+</head>
+<body>
+<div class="shell">
+  <aside class="sidenav">
+    <div class="brand">
+      <span class="logo">SB</span>
+      <div>
+        <div class="brand-title">SuperBiz</div>
+        <div class="brand-sub">商家运营台</div>
+      </div>
+    </div>
+    <nav class="nav">
+      <a class="nav-item active" data-view="dashboard">📊 看板总览</a>
+      <a class="nav-item" data-view="orders">📦 订单管理</a>
+      <a class="nav-item" data-view="weekly">📈 周报中心</a>
+      <a class="nav-item" data-view="anomaly">⚠️ 异常检测</a>
+      <a class="nav-item" data-view="csr">💬 客服工作台</a>
+      <a class="nav-item" data-view="knowledge">📚 知识库</a>
+      <a class="nav-item" data-view="assistant">🤖 AI 运营助手</a>
+    </nav>
+    <div class="sidenav-foot">
+      <a href="/" class="back-link">← 返回顾客端</a>
+      <div class="muted small" id="apiStatus">检查中</div>
+    </div>
+  </aside>
+
+  <main class="main">
+    <header class="topbar">
+      <div>
+        <h1 id="viewTitle">看板总览</h1>
+        <p class="muted small" id="viewSubtitle">基于真实订单数据的运营指标</p>
+      </div>
+      <div class="topbar-actions">
+        <button class="btn btn-sm" id="refreshAll">刷新</button>
+      </div>
+    </header>
+
+    <!-- 看板总览 -->
+    <section class="view active" id="view-dashboard">
+      <div class="metric-grid">
+        <div class="metric-card"><div class="m-label">总订单</div><div class="m-value" id="m-total">—</div></div>
+        <div class="metric-card"><div class="m-label">总营收</div><div class="m-value" id="m-revenue">—</div></div>
+        <div class="metric-card"><div class="m-label">客单价</div><div class="m-value" id="m-avg">—</div></div>
+        <div class="metric-card alert"><div class="m-label">异常项</div><div class="m-value" id="m-anomaly">—</div></div>
+      </div>
+
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-head"><h3>销售趋势（按月）</h3></div>
+          <div class="card-body"><canvas id="trendChart" height="80"></canvas></div>
+        </div>
+        <div class="card">
+          <div class="card-head"><h3>订单状态分布</h3></div>
+          <div class="card-body"><canvas id="statusChart" height="80"></canvas></div>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-head"><h3>TOP 品类（营收）</h3></div>
+          <div class="card-body"><canvas id="categoryChart" height="80"></canvas></div>
+        </div>
+        <div class="card">
+          <div class="card-head"><h3>TOP 品牌（订单数）</h3></div>
+          <div class="card-body"><canvas id="brandChart" height="80"></canvas></div>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-head"><h3>支付方式</h3></div>
+          <div class="card-body" id="paymentBlock"></div>
+        </div>
+        <div class="card">
+          <div class="card-head"><h3>促销活动分析</h3></div>
+          <div class="card-body" id="promotionBlock"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 订单管理 -->
+    <section class="view" id="view-orders">
+      <div class="filter-bar">
+        <input id="oKw" placeholder="订单号/商品/品牌">
+        <select id="oStatus"><option value="">全部状态</option>
+          <option value="Delivered">已送达</option><option value="Shipped">已发货</option>
+          <option value="Paid">已支付</option><option value="Pending">待支付</option>
+          <option value="Cancelled">已取消</option>
+        </select>
+        <input id="oCat" placeholder="品类">
+        <input id="oBrand" placeholder="品牌">
+        <input id="oCity" placeholder="城市">
+        <button class="btn btn-primary" id="oSearch">查询</button>
+      </div>
+      <div class="card"><div class="card-body" id="orderTable">点击查询开始加载</div></div>
+    </section>
+
+    <!-- 周报中心 -->
+    <section class="view" id="view-weekly">
+      <div class="card">
+        <div class="card-head">
+          <h3>AI 自动生成本周周报</h3>
+          <button class="btn btn-primary btn-sm" id="genWeekly">让 AI 写周报</button>
+        </div>
+        <div class="card-body">
+          <div class="muted small">由 OpsInsightAgent 调用工具生成 — 包含关键指标、亮点、待改进、行动建议，并附真实订单依据</div>
+          <div id="weeklyOutput" class="weekly-output">尚未生成</div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-head"><h3>历史周报（点击查看依据订单）</h3></div>
+        <div class="card-body" id="weeklyList">加载中</div>
+      </div>
+    </section>
+
+    <!-- 异常检测 -->
+    <section class="view" id="view-anomaly">
+      <div class="card">
+        <div class="card-head">
+          <h3>规则层异常检测（即时）</h3>
+          <span class="muted small">基于品类退单率、城市集中度等业务规则</span>
+        </div>
+        <div class="card-body" id="anomalyList">加载中</div>
+      </div>
+    </section>
+
+    <!-- 客服工作台 -->
+    <section class="view" id="view-csr">
+      <div class="csr-shell">
+        <div class="csr-list card">
+          <div class="card-head">
+            <h3>会话列表</h3>
+            <select id="csrFilter" class="btn btn-sm">
+              <option value="">全部</option>
+              <option value="open" selected>进行中</option>
+              <option value="closed">已结束</option>
+            </select>
+          </div>
+          <div class="card-body" id="csrConvList">加载中</div>
+        </div>
+        <div class="csr-detail card">
+          <div class="card-head">
+            <h3 id="csrTitle">请选择会话</h3>
+            <div>
+              <button class="btn btn-sm" id="csrCloseBtn" disabled>关闭会话</button>
+            </div>
+          </div>
+          <div class="card-body csr-body">
+            <div id="csrMessages" class="csr-messages">点击左侧会话查看详情</div>
+            <div class="csr-compose">
+              <textarea id="csrInput" placeholder="输入回复内容..." rows="3" disabled></textarea>
+              <div class="csr-actions">
+                <button class="btn btn-sm" id="csrDraftBtn" disabled>AI 起草</button>
+                <button class="btn btn-primary" id="csrSendBtn" disabled>发送回复</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 知识库 -->
+    <section class="view" id="view-knowledge">
+      <div class="card">
+        <div class="card-head">
+          <h3>RAG 知识集合</h3>
+          <label class="btn btn-primary btn-sm">
+            上传文档
+            <input type="file" id="kbFile" accept=".md,.txt" hidden>
+          </label>
+        </div>
+        <div class="card-body" id="kbCollections">加载中</div>
+      </div>
+      <div class="card">
+        <div class="card-head"><h3>知识检索测试</h3></div>
+        <div class="card-body">
+          <div class="filter-bar">
+            <select id="kbCol">
+              <option value="customer_service_manual">客服手册</option>
+              <option value="product_descriptions">商品描述</option>
+              <option value="marketing_copy">营销文案</option>
+              <option value="chat_history">聊天记录</option>
+            </select>
+            <input id="kbQuery" placeholder="输入检索关键词" style="flex:1;">
+            <button class="btn btn-primary" id="kbSearch">检索</button>
+          </div>
+          <div id="kbResults" class="kb-results"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- AI 运营助手 -->
+    <section class="view" id="view-assistant">
+      <div class="card">
+        <div class="card-head">
+          <h3>AI 运营助手 · 多 Agent 协同</h3>
+          <button class="btn btn-sm" id="merchantClear">清空</button>
+        </div>
+        <div class="card-body">
+          <div class="muted small">提示：问销售、品类、品牌、城市、促销分析；要趋势解读或周报直接说</div>
+          <div id="merchantChatBody" class="merchant-chat-body"></div>
+          <div class="filter-bar">
+            <input id="merchantInput" placeholder="例如：Apple 在哪些城市卖得最好？" style="flex:1;">
+            <button class="btn btn-primary" id="merchantSend">发送</button>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+</div>
+
+<script src="/static/admin.js"></script>
+</body>
+</html>

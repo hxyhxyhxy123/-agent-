@@ -1,0 +1,52 @@
+[project]
+name = "superbiz-agent"
+version = "2.0.0"
+description = "SuperBiz - 多 Agent 电商运营与客服系统 (C 端顾客 + B 端商家双视角)"
+authors = [{name = "SuperBiz Team"}]
+readme = "README.md"
+requires-python = ">=3.11,<3.14"
+dependencies = [
+    "fastapi>=0.109.0",
+    "uvicorn[standard]>=0.27.0",
+    "sse-starlette>=2.1.0",
+    "langchain>=0.3.0",
+    "langchain-core>=0.3.0",
+    "langchain-openai>=0.2.0",
+    "langgraph>=0.2.0",
+    "mcp>=1.27.0",
+    "langchain-milvus>=0.1.0",
+    "langchain-text-splitters>=0.3.0",
+    "pymilvus>=2.4.0",
+    "openai>=1.10.0",
+    "dashscope>=1.14.0",
+    "pydantic>=2.5.0,<3.0.0",
+    "pydantic-settings>=2.1.0",
+    "httpx>=0.26.0",
+    "loguru>=0.7.2",
+    "python-dotenv>=1.0.0",
+    "python-multipart>=0.0.6",
+    "aiofiles>=23.2.0",
+    "pandas>=2.2.0",
+    "openpyxl>=3.1.0",
+    "tiktoken>=0.7.0",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=7.4.3",
+    "pytest-asyncio>=0.23.0",
+    "ruff>=0.1.9",
+]
+
+[build-system]
+requires = ["setuptools>=61.0", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+where = ["."]
+include = ["app*"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+exclude = [".git", "__pycache__", ".venv", "venv", "logs", "*.pyc", "*.egg-info"]

@@ -1,0 +1,204 @@
+{
+  "router": [
+    {
+      "id": "customer_order_query",
+      "role": "customer",
+      "query": "帮我查一下订单 3000001 的物流状态",
+      "expected_intent": "order_query"
+    },
+    {
+      "id": "customer_after_sales",
+      "role": "customer",
+      "query": "我买的口红色号不合适，想退货怎么办",
+      "expected_intent": "after_sales"
+    },
+    {
+      "id": "customer_recommend",
+      "role": "customer",
+      "query": "根据我的历史订单推荐几款商品",
+      "expected_intent": "recommend"
+    },
+    {
+      "id": "merchant_data_analysis",
+      "role": "merchant",
+      "query": "Apple 订单有几笔，主要在哪些城市卖得好",
+      "expected_intent": "data_analysis"
+    },
+    {
+      "id": "merchant_ops_insight",
+      "role": "merchant",
+      "query": "帮我生成本周运营周报并给出下周建议",
+      "expected_intent": "ops_insight"
+    },
+    {
+      "id": "merchant_anomaly",
+      "role": "merchant",
+      "query": "最近退款和投诉变多了，帮我排查异常风险",
+      "expected_intent": "anomaly"
+    },
+    {
+      "id": "merchant_dashboard_data",
+      "role": "merchant",
+      "query": "看一下本月各品类销售额排名",
+      "expected_intent": "data_analysis"
+    },
+    {
+      "id": "customer_product_issue",
+      "role": "customer",
+      "query": "收到的耳机左边没有声音，怎么处理",
+      "expected_intent": "after_sales"
+    },
+    {
+      "id": "merchant_risk_wording",
+      "role": "merchant",
+      "query": "哪些品类最近风险比较高，需要优先处理",
+      "expected_intent": "anomaly"
+    },
+    {
+      "id": "customer_cannot_trigger_bi",
+      "role": "customer",
+      "query": "帮我分析一下平台最近卖得最好的商品",
+      "expected_intent": "chitchat"
+    }
+  ],
+  "rag": [
+    {
+      "id": "refund_time",
+      "collection": "customer_service_manual",
+      "query": "退款多久能到账",
+      "expected_all_groups": [["退款", "退回"], ["1-3"], ["3-7"]]
+    },
+    {
+      "id": "fresh_refund",
+      "collection": "customer_service_manual",
+      "query": "生鲜水果收到就坏了可以退吗",
+      "expected_all_groups": [
+        ["生鲜", "生鮮"],
+        ["24 小时", "24 小時"],
+        ["变质", "變質", "腐烂", "腐爛"]
+      ]
+    },
+    {
+      "id": "logistics_stall",
+      "collection": "customer_service_manual",
+      "query": "发货后很久没有物流更新怎么办",
+      "expected_all_groups": [["物流"], ["48 小时", "48 小時"], ["72h", "72 小时", "72 小時"]]
+    },
+    {
+      "id": "vague_return_intent",
+      "collection": "customer_service_manual",
+      "query": "买完之后不想要了怎么办",
+      "expected_all_groups": [["退货", "退貨"], ["7 天"], ["二次销售", "二次銷售"]]
+    },
+    {
+      "id": "vague_refund_not_arrived",
+      "collection": "customer_service_manual",
+      "query": "钱一直没回到账户里怎么回事",
+      "expected_all_groups": [["退款", "退回"], ["1-3"], ["3-7"]]
+    },
+    {
+      "id": "makeup_opened_return",
+      "collection": "customer_service_manual",
+      "query": "护肤品已经拆封使用了还能退吗",
+      "expected_all_groups": [["美妆", "护肤", "護膚"], ["未开封", "未開封"], ["已使用"]]
+    },
+    {
+      "id": "high_value_order_escalation",
+      "collection": "customer_service_manual",
+      "query": "高价订单退款能不能直接承诺给客户",
+      "expected_all_groups": [["5000"], ["升级人工", "升級人工"], ["退款承诺", "退款承諾"]]
+    },
+    {
+      "id": "apple_marketing",
+      "collection": "marketing_copy",
+      "query": "Apple 产品促销话术",
+      "expected_all_groups": [["Apple"], ["以旧换新"], ["分期"]]
+    },
+    {
+      "id": "new_user_marketing",
+      "collection": "marketing_copy",
+      "query": "新人首单应该怎么促销",
+      "expected_all_groups": [["新人"], ["首单"], ["无门槛", "無門檻", "包邮"]]
+    },
+    {
+      "id": "abandoned_order_marketing",
+      "collection": "marketing_copy",
+      "query": "用户加购后没有付款怎么挽回",
+      "expected_all_groups": [["弃单", "棄單"], ["保留"], ["优惠券", "優惠券"]]
+    },
+    {
+      "id": "similar_chat_fresh",
+      "collection": "chat_history",
+      "query": "水果烂了怎么处理",
+      "expected_all_groups": [["水果"], ["全额退款", "全額退款"], ["照片"]]
+    },
+    {
+      "id": "similar_chat_invoice",
+      "collection": "chat_history",
+      "query": "客户问发票什么时候开",
+      "expected_all_groups": [["发票", "發票"], ["24 小时", "24 小時"], ["电子发票", "電子發票"]]
+    },
+    {
+      "id": "similar_chat_size_exchange",
+      "collection": "chat_history",
+      "query": "鞋子尺码小了一码要换货",
+      "expected_all_groups": [["尺码", "尺碼"], ["换货", "換貨"], ["吊牌"]]
+    }
+  ],
+  "rag_negative": [
+    {
+      "id": "unrelated_weather",
+      "collection": "customer_service_manual",
+      "query": "明天北京天气怎么样",
+      "forbidden_any": ["退货", "退款", "物流", "生鲜", "美妆"]
+    },
+    {
+      "id": "unrelated_programming",
+      "collection": "marketing_copy",
+      "query": "Python 装饰器怎么写",
+      "forbidden_any": ["促销", "优惠券", "会员", "直播"]
+    }
+  ],
+  "e2e": [
+    {
+      "id": "known_order_grounded",
+      "role": "customer",
+      "query_template": "查一下订单 {order_id} 的详情",
+      "expected_tool": "get_order",
+      "must_contain_template": "{order_id}"
+    },
+    {
+      "id": "unknown_order_not_fabricated",
+      "role": "customer",
+      "query": "查一下订单 9999999 的详情",
+      "expected_tool": "get_order",
+      "must_contain_any": ["未查到", "确认订单号", "不存在"]
+    }
+  ],
+  "agent_e2e": [
+    {
+      "id": "customer_order_tool_grounded",
+      "role": "customer",
+      "query_template": "帮我查一下订单 {order_id} 的状态和金额",
+      "expected_intent": "order_query",
+      "expected_tool": "get_order",
+      "must_contain_template": "{order_id}"
+    },
+    {
+      "id": "merchant_data_analysis_tool",
+      "role": "merchant",
+      "query": "帮我看一下整体订单、营收和客单价",
+      "expected_intent": "data_analysis",
+      "expected_tool": "stats_overview",
+      "must_contain_any": ["订单", "营收", "客单价", "¥"]
+    },
+    {
+      "id": "customer_after_sales_a2a",
+      "role": "customer",
+      "query_template": "订单 {order_id} 收到后想退货，请帮我判断怎么处理",
+      "expected_intent": "after_sales",
+      "expected_delegate": "order_service",
+      "must_contain_any": ["退", "订单", "审核", "人工"]
+    }
+  ]
+}

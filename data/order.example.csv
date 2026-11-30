@@ -1,0 +1,7 @@
+order_id,user_id,product_id,order_time,quantity,amount,payment_method,promotion_type,order_status,shipping_city,fulfillment_time,gender,age,user_province_name,product_name,brand,category,price,is_hot,launch_date,product_region_id,product_province_name,product_region_level,description
+3000001,103018,DEMO001,2026-01-05 10:30:00,1,129,Alipay,,Delivered,Shenyang,48,Female,26,Liaoning,Demo Bluetooth Earbuds,Demo Audio,Electronics,129,1,2025-12-01,1,Liaoning,City,Synthetic demo product with a charging case
+3000002,154121,DEMO002,2026-01-06 13:15:00,2,58,WeChat Pay,Coupon,Delivered,Hangzhou,24,Male,32,Zhejiang,Demo Oat Biscuits,Demo Pantry,Food,29,1,2025-12-02,2,Zhejiang,City,Synthetic demo product in an oat biscuit box
+3000003,154245,DEMO003,2026-01-07 09:10:00,1,159,Alipay,,Cancelled,Chengdu,0,Female,28,Sichuan,Demo Cotton Hoodie,Demo Studio,Clothing,159,0,2025-12-03,3,Sichuan,City,Synthetic demo product made of cotton
+3000004,191752,DEMO004,2026-01-12 16:05:00,1,89,WeChat Pay,Coupon,Delivered,Shenyang,36,Male,35,Liaoning,Demo Desk Lamp,Demo Home,Home,89,1,2025-12-04,1,Liaoning,City,Synthetic demo product with adjustable brightness
+3000005,101470,DEMO005,2026-01-13 12:00:00,1,39,Alipay,,Delivered,Hangzhou,18,Female,31,Zhejiang,Demo Herbal Tea,Demo Pantry,Food,39,0,2025-12-05,2,Zhejiang,City,Synthetic demo product with assorted tea sachets
+3000006,103018,DEMO006,2026-01-14 10:45:00,1,69,WeChat Pay,Coupon,Delivered,Shenyang,30,Female,26,Liaoning,Demo Hand Cream,Demo Care,Beauty,69,1,2025-12-06,1,Liaoning,City,Synthetic demo product with an unscented formula

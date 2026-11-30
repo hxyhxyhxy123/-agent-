@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SuperBiz · 智能购物助手</title>
+<link rel="stylesheet" href="/static/styles.css">
+<link rel="stylesheet" href="/static/customer.css">
+<script src="https://cdn.jsdelivr.net/npm/marked@11.1.1/marked.min.js"></script>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="brand">
+    <span class="logo">SB</span>
+    <div>
+      <div class="brand-title">SuperBiz</div>
+      <div class="brand-sub">智能购物助手 · 多 Agent 系统</div>
+    </div>
+  </div>
+  <div class="topbar-right">
+    <label class="muted small">演示身份</label>
+    <select id="userPicker"></select>
+    <a href="/admin" class="btn btn-sm">商家后台 →</a>
+  </div>
+</header>
+
+<main class="layout">
+  <!-- 左侧：我的订单 + 推荐 -->
+  <aside class="left-panel">
+    <section class="panel">
+      <div class="panel-head">
+        <h3>我的订单</h3>
+        <button class="btn btn-sm" id="refreshOrders">刷新</button>
+      </div>
+      <div id="orderList" class="order-list">载入中…</div>
+    </section>
+
+    <section class="panel">
+      <div class="panel-head">
+        <h3>为您推荐</h3>
+        <span class="muted small" id="recHint">DualAgent-Rec 智能推荐</span>
+      </div>
+      <div id="recList" class="rec-list"></div>
+    </section>
+  </aside>
+
+  <!-- 右侧：AI 助手对话（核心） -->
+  <section class="chat-panel">
+    <div class="chat-head">
+      <div>
+        <h2>AI 客服助手</h2>
+        <div class="muted small" id="chatHint">7 个专业 Agent 为您服务 · 点击问题开始对话</div>
+      </div>
+      <button class="btn btn-sm btn-ghost" id="chatClear">清空对话</button>
+    </div>
+
+    <div class="chat-body" id="chatBody">
+      <div class="msg msg-assistant">
+        <div class="msg-avatar">AI</div>
+        <div class="msg-bubble">
+          您好！我是 SuperBiz 智能助手，背后是 7 个专业 Agent：
+          <ul>
+            <li><b>订单查询</b> — 「我的订单 3000001 到哪了」</li>
+            <li><b>售后处理</b> — 「这个商品能退吗」</li>
+            <li><b>商品推荐</b> — 「推荐点美妆给我」</li>
+          </ul>
+          每次对话都会展示 Agent 的思考过程和工具调用，让您看到「AI 是怎么推理的」。
+        </div>
+      </div>
+    </div>
+
+    <div class="chat-suggest" id="chatSuggest"></div>
+
+    <div class="chat-input-bar">
+      <textarea id="chatInput" rows="2" placeholder="输入问题… ⌘/Ctrl+Enter 发送"></textarea>
+      <button class="btn btn-primary" id="chatSend">发送</button>
+    </div>
+  </section>
+</main>
+
+<script src="/static/customer.js"></script>
+</body>
+</html>

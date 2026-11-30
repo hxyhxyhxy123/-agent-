@@ -1,0 +1,44 @@
+version: "3.8"
+
+services:
+  # Milvus 单机版 (RAG 向量库)
+  milvus:
+    image: milvusdb/milvus:v2.4.5
+    container_name: superbiz-milvus
+    command: ["milvus", "run", "standalone"]
+    environment:
+      ETCD_USE_EMBED: "true"
+      COMMON_STORAGETYPE: "local"
+      ETCD_DATA_DIR: "/var/lib/milvus/etcd"
+    volumes:
+      - milvus_data:/var/lib/milvus
+    ports:
+      - "19530:19530"
+      - "9091:9091"
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:9091/healthz"]
+      interval: 30s
+      timeout: 20s
+      retries: 3
+    restart: unless-stopped
+
+  # SuperBiz 应用
+  app:
+    build: .
+    container_name: superbiz-app
+    depends_on:
+      - milvus
+    environment:
+      MILVUS_HOST: milvus
+      MILVUS_PORT: 19530
+      MILVUS_ENABLED: "True"
+      DASHSCOPE_API_KEY: ${DASHSCOPE_API_KEY}
+    ports:
+      - "9900:9900"
+    volumes:
+      - ./data:/app/data
+      - ./uploads:/app/uploads
+    restart: unless-stopped
+
+volumes:
+  milvus_data:

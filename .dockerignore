@@ -1,0 +1,13 @@
+.git
+.idea
+.vscode
+.venv
+**/__pycache__
+.env
+.env.*
+logs
+reports
+uploads
+volumes
+data/*
+!data/order.example.csv
