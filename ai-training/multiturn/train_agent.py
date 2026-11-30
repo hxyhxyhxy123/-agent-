@@ -41,6 +41,7 @@ class Policy:
             for name in ("q_proj", "v_proj"):
                 setattr(layer.self_attn, name, LowRank(getattr(layer.self_attn, name)))
         self.net = lm.model
+        self.output_weight = lm.lm_head.weight.detach()
         self.net.eval()
         self.params = {n: p for n, p in self.net.named_parameters() if p.requires_grad}
 
@@ -58,25 +59,29 @@ class Policy:
         self.tool_head = lm.lm_head.weight[self.tools].detach()
         self.slot_head = lm.lm_head.weight[self.slots].detach()
 
-    def logits(self, prompts, tools=None):
+    def decision_hidden(self, prompts, suffix=None):
         rows = self.tok(prompts, add_special_tokens=False)["input_ids"]
         lengths = torch.tensor([len(row) for row in rows], device=self.device)
-        width = max(map(len, rows)) + int(tools is not None)
+        width = max(map(len, rows)) + int(suffix is not None)
         encoded = torch.full(
             (len(rows), width), self.tok.eos_token_id, device=self.device, dtype=torch.long
         )
         for i, row in enumerate(rows):
             encoded[i, : len(row)] = torch.tensor(row, device=self.device)
         indices = torch.arange(len(rows), device=self.device)
-        if tools is not None:
-            encoded[indices, lengths] = self.tools[tools]
+        if suffix is not None:
+            encoded[indices, lengths] = suffix
         mask = (
             torch.arange(width, device=self.device)[None, :]
-            < (lengths + int(tools is not None))[:, None]
+            < (lengths + int(suffix is not None))[:, None]
         )
         hidden = self.net(input_ids=encoded, attention_mask=mask, use_cache=False).last_hidden_state
-        tool = (hidden[indices, lengths - 1] @ self.tool_head.T).float()
-        slot = None if tools is None else (hidden[indices, lengths] @ self.slot_head.T).float()
+        return hidden[indices, lengths - 1], None if suffix is None else hidden[indices, lengths]
+
+    def logits(self, prompts, tools=None):
+        first, second = self.decision_hidden(prompts, None if tools is None else self.tools[tools])
+        tool = (first @ self.tool_head.T).float()
+        slot = None if second is None else (second @ self.slot_head.T).float()
         return tool, slot
 
     @torch.no_grad()

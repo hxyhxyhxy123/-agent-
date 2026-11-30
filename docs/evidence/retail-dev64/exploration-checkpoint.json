@@ -1,0 +1,11 @@
+{
+  "adapter_sha256": {
+    "sft": "d488b19d6b195368e53cbd4c21edf5476fb2a600a2982988e7ed5826e16642d4",
+    "stage-a": "7d5cc880188d4e84b0d461b053253860909732c7cd28fc3f1b4a0c3609eb3fcb",
+    "stage-b": "7c9dbd580a2741bc034d9f0ad76c9c999d90ee10b2b76a1aa209860f4609c90a"
+  },
+  "checkpoint_completed_batches": 16,
+  "restored_optimizer_steps": 32,
+  "l2_sft_stage_a": 0.17621559821464222,
+  "l2_stage_a_stage_b": 0.062314667519483946
+}

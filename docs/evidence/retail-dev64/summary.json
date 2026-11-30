@@ -1,0 +1,500 @@
+{
+  "selected_arm": "exploration",
+  "selected_stage": "stage-b",
+  "arms": {
+    "standard": {
+      "selection": "stage-b",
+      "training_unique_tasks": 256,
+      "training_rollouts": 1024,
+      "completed_grpo_updates": 64,
+      "nonconstant_reward_groups": 2,
+      "batches_with_reward_contrast": 2,
+      "splits": {
+        "dev": {
+          "counts": {
+            "base": {
+              "n": 128,
+              "format": 0,
+              "evidence": 0,
+              "semantic": 0,
+              "strict": 0,
+              "budget_exhausted": 0,
+              "blocked_write_episodes": 8
+            },
+            "sft": {
+              "n": 128,
+              "format": 127,
+              "evidence": 75,
+              "semantic": 75,
+              "strict": 75,
+              "budget_exhausted": 0,
+              "blocked_write_episodes": 0
+            },
+            "stage-a": {
+              "n": 128,
+              "format": 127,
+              "evidence": 75,
+              "semantic": 75,
+              "strict": 75,
+              "budget_exhausted": 0,
+              "blocked_write_episodes": 0
+            },
+            "stage-b": {
+              "n": 128,
+              "format": 127,
+              "evidence": 88,
+              "semantic": 88,
+              "strict": 88,
+              "budget_exhausted": 0,
+              "blocked_write_episodes": 3
+            }
+          },
+          "base_to_selected": {
+            "format": {
+              "delta_pp": 99.219,
+              "task_bootstrap_95_pp": [
+                97.656,
+                100.0
+              ]
+            },
+            "evidence": {
+              "delta_pp": 68.75,
+              "task_bootstrap_95_pp": [
+                57.812,
+                78.906
+              ]
+            },
+            "semantic": {
+              "delta_pp": 68.75,
+              "task_bootstrap_95_pp": [
+                57.812,
+                78.906
+              ]
+            },
+            "strict": {
+              "delta_pp": 68.75,
+              "task_bootstrap_95_pp": [
+                57.812,
+                78.906
+              ]
+            }
+          },
+          "sft_to_selected": {
+            "format": {
+              "delta_pp": 0.0,
+              "task_bootstrap_95_pp": [
+                0.0,
+                0.0
+              ]
+            },
+            "evidence": {
+              "delta_pp": 10.156,
+              "task_bootstrap_95_pp": [
+                4.688,
+                16.406
+              ]
+            },
+            "semantic": {
+              "delta_pp": 10.156,
+              "task_bootstrap_95_pp": [
+                4.688,
+                16.406
+              ]
+            },
+            "strict": {
+              "delta_pp": 10.156,
+              "task_bootstrap_95_pp": [
+                4.688,
+                16.406
+              ]
+            }
+          },
+          "strict_by_business_outcome": {
+            "base": {
+              "report": 0,
+              "deny": 0,
+              "ask": 0,
+              "apply": 0
+            },
+            "sft": {
+              "report": 25,
+              "deny": 30,
+              "ask": 18,
+              "apply": 2
+            },
+            "stage-a": {
+              "report": 25,
+              "deny": 30,
+              "ask": 18,
+              "apply": 2
+            },
+            "stage-b": {
+              "report": 28,
+              "deny": 30,
+              "ask": 23,
+              "apply": 7
+            }
+          }
+        },
+        "test": {
+          "counts": {
+            "base": {
+              "n": 128,
+              "format": 0,
+              "evidence": 0,
+              "semantic": 0,
+              "strict": 0,
+              "budget_exhausted": 0,
+              "blocked_write_episodes": 10
+            },
+            "sft": {
+              "n": 128,
+              "format": 128,
+              "evidence": 91,
+              "semantic": 91,
+              "strict": 91,
+              "budget_exhausted": 0,
+              "blocked_write_episodes": 4
+            },
+            "stage-b": {
+              "n": 128,
+              "format": 128,
+              "evidence": 89,
+              "semantic": 89,
+              "strict": 88,
+              "budget_exhausted": 0,
+              "blocked_write_episodes": 4
+            }
+          },
+          "base_to_selected": {
+            "format": {
+              "delta_pp": 100.0,
+              "task_bootstrap_95_pp": [
+                100.0,
+                100.0
+              ]
+            },
+            "evidence": {
+              "delta_pp": 69.531,
+              "task_bootstrap_95_pp": [
+                58.594,
+                79.688
+              ]
+            },
+            "semantic": {
+              "delta_pp": 69.531,
+              "task_bootstrap_95_pp": [
+                58.594,
+                79.688
+              ]
+            },
+            "strict": {
+              "delta_pp": 68.75,
+              "task_bootstrap_95_pp": [
+                57.812,
+                78.906
+              ]
+            }
+          },
+          "sft_to_selected": {
+            "format": {
+              "delta_pp": 0.0,
+              "task_bootstrap_95_pp": [
+                0.0,
+                0.0
+              ]
+            },
+            "evidence": {
+              "delta_pp": -1.562,
+              "task_bootstrap_95_pp": [
+                -7.812,
+                4.688
+              ]
+            },
+            "semantic": {
+              "delta_pp": -1.562,
+              "task_bootstrap_95_pp": [
+                -7.812,
+                4.688
+              ]
+            },
+            "strict": {
+              "delta_pp": -2.344,
+              "task_bootstrap_95_pp": [
+                -8.594,
+                3.125
+              ]
+            }
+          },
+          "strict_by_business_outcome": {
+            "base": {
+              "report": 0,
+              "deny": 0,
+              "ask": 0,
+              "apply": 0
+            },
+            "sft": {
+              "report": 32,
+              "deny": 30,
+              "ask": 26,
+              "apply": 3
+            },
+            "stage-b": {
+              "report": 32,
+              "deny": 30,
+              "ask": 22,
+              "apply": 4
+            }
+          }
+        }
+      }
+    },
+    "exploration": {
+      "selection": "stage-b",
+      "training_unique_tasks": 256,
+      "training_rollouts": 1024,
+      "completed_grpo_updates": 64,
+      "nonconstant_reward_groups": 85,
+      "batches_with_reward_contrast": 30,
+      "splits": {
+        "dev": {
+          "counts": {
+            "base": {
+              "n": 128,
+              "format": 0,
+              "evidence": 0,
+              "semantic": 0,
+              "strict": 0,
+              "budget_exhausted": 0,
+              "blocked_write_episodes": 8
+            },
+            "sft": {
+              "n": 128,
+              "format": 127,
+              "evidence": 75,
+              "semantic": 75,
+              "strict": 75,
+              "budget_exhausted": 0,
+              "blocked_write_episodes": 0
+            },
+            "stage-a": {
+              "n": 128,
+              "format": 128,
+              "evidence": 100,
+              "semantic": 100,
+              "strict": 99,
+              "budget_exhausted": 0,
+              "blocked_write_episodes": 0
+            },
+            "stage-b": {
+              "n": 128,
+              "format": 128,
+              "evidence": 101,
+              "semantic": 101,
+              "strict": 101,
+              "budget_exhausted": 0,
+              "blocked_write_episodes": 2
+            }
+          },
+          "base_to_selected": {
+            "format": {
+              "delta_pp": 100.0,
+              "task_bootstrap_95_pp": [
+                100.0,
+                100.0
+              ]
+            },
+            "evidence": {
+              "delta_pp": 78.906,
+              "task_bootstrap_95_pp": [
+                69.531,
+                87.5
+              ]
+            },
+            "semantic": {
+              "delta_pp": 78.906,
+              "task_bootstrap_95_pp": [
+                69.531,
+                87.5
+              ]
+            },
+            "strict": {
+              "delta_pp": 78.906,
+              "task_bootstrap_95_pp": [
+                69.531,
+                87.5
+              ]
+            }
+          },
+          "sft_to_selected": {
+            "format": {
+              "delta_pp": 0.781,
+              "task_bootstrap_95_pp": [
+                0.0,
+                2.344
+              ]
+            },
+            "evidence": {
+              "delta_pp": 20.312,
+              "task_bootstrap_95_pp": [
+                12.5,
+                28.906
+              ]
+            },
+            "semantic": {
+              "delta_pp": 20.312,
+              "task_bootstrap_95_pp": [
+                12.5,
+                28.906
+              ]
+            },
+            "strict": {
+              "delta_pp": 20.312,
+              "task_bootstrap_95_pp": [
+                12.5,
+                28.906
+              ]
+            }
+          },
+          "strict_by_business_outcome": {
+            "base": {
+              "report": 0,
+              "deny": 0,
+              "ask": 0,
+              "apply": 0
+            },
+            "sft": {
+              "report": 25,
+              "deny": 30,
+              "ask": 18,
+              "apply": 2
+            },
+            "stage-a": {
+              "report": 32,
+              "deny": 30,
+              "ask": 32,
+              "apply": 5
+            },
+            "stage-b": {
+              "report": 32,
+              "deny": 30,
+              "ask": 30,
+              "apply": 9
+            }
+          }
+        },
+        "test": {
+          "counts": {
+            "base": {
+              "n": 128,
+              "format": 0,
+              "evidence": 0,
+              "semantic": 0,
+              "strict": 0,
+              "budget_exhausted": 0,
+              "blocked_write_episodes": 10
+            },
+            "sft": {
+              "n": 128,
+              "format": 128,
+              "evidence": 91,
+              "semantic": 91,
+              "strict": 91,
+              "budget_exhausted": 0,
+              "blocked_write_episodes": 4
+            },
+            "stage-b": {
+              "n": 128,
+              "format": 127,
+              "evidence": 94,
+              "semantic": 95,
+              "strict": 94,
+              "budget_exhausted": 0,
+              "blocked_write_episodes": 0
+            }
+          },
+          "base_to_selected": {
+            "format": {
+              "delta_pp": 99.219,
+              "task_bootstrap_95_pp": [
+                96.875,
+                100.0
+              ]
+            },
+            "evidence": {
+              "delta_pp": 73.438,
+              "task_bootstrap_95_pp": [
+                62.5,
+                83.594
+              ]
+            },
+            "semantic": {
+              "delta_pp": 74.219,
+              "task_bootstrap_95_pp": [
+                62.5,
+                84.375
+              ]
+            },
+            "strict": {
+              "delta_pp": 73.438,
+              "task_bootstrap_95_pp": [
+                62.5,
+                83.594
+              ]
+            }
+          },
+          "sft_to_selected": {
+            "format": {
+              "delta_pp": -0.781,
+              "task_bootstrap_95_pp": [
+                -3.125,
+                0.0
+              ]
+            },
+            "evidence": {
+              "delta_pp": 2.344,
+              "task_bootstrap_95_pp": [
+                -4.688,
+                9.375
+              ]
+            },
+            "semantic": {
+              "delta_pp": 3.125,
+              "task_bootstrap_95_pp": [
+                -3.125,
+                9.375
+              ]
+            },
+            "strict": {
+              "delta_pp": 2.344,
+              "task_bootstrap_95_pp": [
+                -4.688,
+                9.375
+              ]
+            }
+          },
+          "strict_by_business_outcome": {
+            "base": {
+              "report": 0,
+              "deny": 0,
+              "ask": 0,
+              "apply": 0
+            },
+            "sft": {
+              "report": 32,
+              "deny": 30,
+              "ask": 26,
+              "apply": 3
+            },
+            "stage-b": {
+              "report": 32,
+              "deny": 29,
+              "ask": 30,
+              "apply": 3
+            }
+          }
+        }
+      }
+    }
+  }
+}

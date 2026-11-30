@@ -1,0 +1,70 @@
+{
+  "dev": {
+    "base": {
+      "n": 128,
+      "format": 0,
+      "evidence": 0,
+      "semantic": 0,
+      "strict": 0,
+      "budget_exhausted": 0,
+      "blocked_write_episodes": 8
+    },
+    "sft": {
+      "n": 128,
+      "format": 127,
+      "evidence": 75,
+      "semantic": 75,
+      "strict": 75,
+      "budget_exhausted": 0,
+      "blocked_write_episodes": 0
+    },
+    "stage-a": {
+      "n": 128,
+      "format": 127,
+      "evidence": 75,
+      "semantic": 75,
+      "strict": 75,
+      "budget_exhausted": 0,
+      "blocked_write_episodes": 0
+    },
+    "stage-b": {
+      "n": 128,
+      "format": 127,
+      "evidence": 88,
+      "semantic": 88,
+      "strict": 88,
+      "budget_exhausted": 0,
+      "blocked_write_episodes": 3
+    }
+  },
+  "selected": "stage-b",
+  "test": {
+    "base": {
+      "n": 128,
+      "format": 0,
+      "evidence": 0,
+      "semantic": 0,
+      "strict": 0,
+      "budget_exhausted": 0,
+      "blocked_write_episodes": 10
+    },
+    "sft": {
+      "n": 128,
+      "format": 128,
+      "evidence": 91,
+      "semantic": 91,
+      "strict": 91,
+      "budget_exhausted": 0,
+      "blocked_write_episodes": 4
+    },
+    "stage-b": {
+      "n": 128,
+      "format": 128,
+      "evidence": 89,
+      "semantic": 89,
+      "strict": 88,
+      "budget_exhausted": 0,
+      "blocked_write_episodes": 4
+    }
+  }
+}
