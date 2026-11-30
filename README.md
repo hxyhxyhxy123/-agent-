@@ -7,6 +7,8 @@
 V3 工作台由 FastAPI / LangGraph 编排，Java 21 / Spring Boot 提供带身份校验的订单、库存和售后工具。MySQL 保存工单和审计记录，Redis Streams 投递通知。新版训练用 Qwen2.5-0.5B-Instruct 在模拟器内连续选工具、执行并接收反馈。单卡 RTX 5090 完成三组 LoRA SFT 与多轮 GRPO 对照，适配器另有断点续训验证。
 
 
+[1.5B 完整中文答复与证据复核](docs/evidence/retail-full-reply/RESULTS.md)
+
 [1.5B 三种子复跑与 Fresh200 失败归因](docs/evidence/retail-qwen15/RESULTS.md)
 
 [两阶段 Agent RL 实测与 Dev64 / Test64 分项结果](docs/evidence/retail-dev64/RESULTS.md)

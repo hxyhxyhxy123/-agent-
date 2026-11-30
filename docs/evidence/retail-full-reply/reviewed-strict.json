@@ -1,0 +1,52 @@
+{
+  "1729-dev": {
+    "n": 128,
+    "eligible": 12,
+    "strict": 8
+  },
+  "1729-fresh": {
+    "n": 400,
+    "eligible": 19,
+    "strict": 6
+  },
+  "2718-dev": {
+    "n": 128,
+    "eligible": 16,
+    "strict": 10
+  },
+  "2718-fresh": {
+    "n": 400,
+    "eligible": 10,
+    "strict": 0
+  },
+  "3141-dev": {
+    "n": 128,
+    "eligible": 18,
+    "strict": 12
+  },
+  "3141-fresh": {
+    "n": 400,
+    "eligible": 16,
+    "strict": 6
+  },
+  "base-dev": {
+    "n": 128,
+    "eligible": 0,
+    "strict": 0
+  },
+  "base-fresh": {
+    "n": 400,
+    "eligible": 0,
+    "strict": 0
+  },
+  "sft-dev": {
+    "n": 128,
+    "eligible": 14,
+    "strict": 10
+  },
+  "sft-fresh": {
+    "n": 400,
+    "eligible": 10,
+    "strict": 0
+  }
+}
