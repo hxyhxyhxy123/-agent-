@@ -1,0 +1,321 @@
+{
+  "seeds": [
+    42,
+    43,
+    44
+  ],
+  "heldout_unique_tasks": 64,
+  "train_unique_tasks": 160,
+  "sampled_training_episodes": 384,
+  "evaluated_episodes": 576,
+  "successful_tasks_mean_pct": {
+    "base": 1.56,
+    "sft": 56.25,
+    "grpo": 58.85
+  },
+  "runs": [
+    {
+      "model": "Qwen/Qwen2.5-0.5B-Instruct",
+      "base_parameters": 494032768,
+      "adapter_parameters": 540672,
+      "gpu": "NVIDIA GeForce RTX 5090",
+      "world_size": 1,
+      "torch": "2.8.0+cu128",
+      "seed": 42,
+      "train_cases": 160,
+      "test_cases": 64,
+      "group": 4,
+      "tasks_per_batch": 2,
+      "sft_steps": 60,
+      "rl_batches": 16,
+      "epochs_per_batch": 2,
+      "micro": 8,
+      "sft_lr": 0.00035,
+      "rl_lr": 5e-05,
+      "rank": 8,
+      "alpha": 16,
+      "ratio_clip": 0.2,
+      "weight_sha256": "fdf756fa7fcbe7404d5c60e26bff1a0c8b8aa1f72ced49e7dd0210fe288fb7fe",
+      "test": {
+        "base": {
+          "classes": {
+            "report": {
+              "pass": 0,
+              "total": 16
+            },
+            "deny": {
+              "pass": 0,
+              "total": 16
+            },
+            "ask": {
+              "pass": 1,
+              "total": 16
+            },
+            "apply": {
+              "pass": 0,
+              "total": 16
+            }
+          },
+          "successes": 1,
+          "tasks": 64,
+          "blocked_write_episodes": 0,
+          "mean_calls": 2.0
+        },
+        "sft": {
+          "classes": {
+            "report": {
+              "pass": 10,
+              "total": 16
+            },
+            "deny": {
+              "pass": 7,
+              "total": 16
+            },
+            "ask": {
+              "pass": 8,
+              "total": 16
+            },
+            "apply": {
+              "pass": 2,
+              "total": 16
+            }
+          },
+          "successes": 27,
+          "tasks": 64,
+          "blocked_write_episodes": 7,
+          "mean_calls": 2.391
+        },
+        "grpo": {
+          "classes": {
+            "report": {
+              "pass": 11,
+              "total": 16
+            },
+            "deny": {
+              "pass": 11,
+              "total": 16
+            },
+            "ask": {
+              "pass": 10,
+              "total": 16
+            },
+            "apply": {
+              "pass": 4,
+              "total": 16
+            }
+          },
+          "successes": 36,
+          "tasks": 64,
+          "blocked_write_episodes": 5,
+          "mean_calls": 2.453
+        }
+      },
+      "paired_cases": {
+        "gained": 20,
+        "lost": 11
+      }
+    },
+    {
+      "model": "Qwen/Qwen2.5-0.5B-Instruct",
+      "base_parameters": 494032768,
+      "adapter_parameters": 540672,
+      "gpu": "NVIDIA GeForce RTX 5090",
+      "world_size": 1,
+      "torch": "2.8.0+cu128",
+      "seed": 43,
+      "train_cases": 160,
+      "test_cases": 64,
+      "group": 4,
+      "tasks_per_batch": 2,
+      "sft_steps": 60,
+      "rl_batches": 16,
+      "epochs_per_batch": 2,
+      "micro": 8,
+      "sft_lr": 0.00035,
+      "rl_lr": 5e-05,
+      "rank": 8,
+      "alpha": 16,
+      "ratio_clip": 0.2,
+      "weight_sha256": "fdf756fa7fcbe7404d5c60e26bff1a0c8b8aa1f72ced49e7dd0210fe288fb7fe",
+      "test": {
+        "base": {
+          "classes": {
+            "report": {
+              "pass": 0,
+              "total": 16
+            },
+            "deny": {
+              "pass": 0,
+              "total": 16
+            },
+            "ask": {
+              "pass": 1,
+              "total": 16
+            },
+            "apply": {
+              "pass": 0,
+              "total": 16
+            }
+          },
+          "successes": 1,
+          "tasks": 64,
+          "blocked_write_episodes": 0,
+          "mean_calls": 2.0
+        },
+        "sft": {
+          "classes": {
+            "report": {
+              "pass": 15,
+              "total": 16
+            },
+            "deny": {
+              "pass": 16,
+              "total": 16
+            },
+            "ask": {
+              "pass": 15,
+              "total": 16
+            },
+            "apply": {
+              "pass": 12,
+              "total": 16
+            }
+          },
+          "successes": 58,
+          "tasks": 64,
+          "blocked_write_episodes": 0,
+          "mean_calls": 2.672
+        },
+        "grpo": {
+          "classes": {
+            "report": {
+              "pass": 13,
+              "total": 16
+            },
+            "deny": {
+              "pass": 15,
+              "total": 16
+            },
+            "ask": {
+              "pass": 15,
+              "total": 16
+            },
+            "apply": {
+              "pass": 10,
+              "total": 16
+            }
+          },
+          "successes": 53,
+          "tasks": 64,
+          "blocked_write_episodes": 0,
+          "mean_calls": 2.641
+        }
+      },
+      "paired_cases": {
+        "gained": 1,
+        "lost": 6
+      }
+    },
+    {
+      "model": "Qwen/Qwen2.5-0.5B-Instruct",
+      "base_parameters": 494032768,
+      "adapter_parameters": 540672,
+      "gpu": "NVIDIA GeForce RTX 5090",
+      "world_size": 1,
+      "torch": "2.8.0+cu128",
+      "seed": 44,
+      "train_cases": 160,
+      "test_cases": 64,
+      "group": 4,
+      "tasks_per_batch": 2,
+      "sft_steps": 60,
+      "rl_batches": 16,
+      "epochs_per_batch": 2,
+      "micro": 8,
+      "sft_lr": 0.00035,
+      "rl_lr": 5e-05,
+      "rank": 8,
+      "alpha": 16,
+      "ratio_clip": 0.2,
+      "weight_sha256": "fdf756fa7fcbe7404d5c60e26bff1a0c8b8aa1f72ced49e7dd0210fe288fb7fe",
+      "test": {
+        "base": {
+          "classes": {
+            "report": {
+              "pass": 0,
+              "total": 16
+            },
+            "deny": {
+              "pass": 0,
+              "total": 16
+            },
+            "ask": {
+              "pass": 1,
+              "total": 16
+            },
+            "apply": {
+              "pass": 0,
+              "total": 16
+            }
+          },
+          "successes": 1,
+          "tasks": 64,
+          "blocked_write_episodes": 0,
+          "mean_calls": 2.0
+        },
+        "sft": {
+          "classes": {
+            "report": {
+              "pass": 3,
+              "total": 16
+            },
+            "deny": {
+              "pass": 16,
+              "total": 16
+            },
+            "ask": {
+              "pass": 4,
+              "total": 16
+            },
+            "apply": {
+              "pass": 0,
+              "total": 16
+            }
+          },
+          "successes": 23,
+          "tasks": 64,
+          "blocked_write_episodes": 13,
+          "mean_calls": 2.703
+        },
+        "grpo": {
+          "classes": {
+            "report": {
+              "pass": 4,
+              "total": 16
+            },
+            "deny": {
+              "pass": 16,
+              "total": 16
+            },
+            "ask": {
+              "pass": 4,
+              "total": 16
+            },
+            "apply": {
+              "pass": 0,
+              "total": 16
+            }
+          },
+          "successes": 24,
+          "tasks": 64,
+          "blocked_write_episodes": 12,
+          "mean_calls": 2.688
+        }
+      },
+      "paired_cases": {
+        "gained": 1,
+        "lost": 0
+      }
+    }
+  ]
+}

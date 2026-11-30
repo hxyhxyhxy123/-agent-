@@ -1,9 +1,13 @@
-2026.01–2026.05 初版｜2026.11 架构与训练迭代　　SuperBiz 电商售后与经营分析 Agent
-Python / FastAPI / LangGraph / Java 21 / Spring AI Alibaba / MySQL / Redis Streams / MCP / OpenTelemetry / TRL
+SuperBiz 电商多 Agent 协作与经营分析系统   |   个人项目　2026.10 – 2026.12
 
-项目简介：面向顾客与商家审核员开发电商 Agent 工作台，支持自然语言查单、退货申请、人工审核和经营数据核对。Python 编排任务，Java 负责订单权限、业务规则与事务写入。
+技术栈　Java 21 / Spring Boot / Spring AI Alibaba / JavaScript / FastAPI / LangGraph / MySQL / Redis Streams / PyTorch
 
-• Agent Harness：用 LangGraph 将退货申请拆为查单、资格校验、建草稿三个可恢复节点；为 Python 与 Java Agent 绑定当前用户可用的工具，通过 Streamable HTTP MCP 提供查单、商品、库存、资格预审和退货草稿 5 个工具，用同一 trace ID 跨进程定位执行步骤。
-• 售后可靠性：基于 MySQL 行锁、请求指纹和幂等键处理重复申请，工单与审计事件在同一事务提交。模拟建单成功后回执丢失，重试复用原工单；以 Redis Streams 异步投递审核事件，4 个事件重复投递为 8 条消息，最终仅生成 4 条业务通知。
-• 经营分析：将自然语言经营查询约束为品类与订单状态两类统计，返回订单笔数、金额口径及样例单号。用 38 万条合成订单及等量明细验证 MySQL 查询，两种维度均与独立计算的订单数和总额逐项核对。
-• Agent 策略评测：构建 192 个覆盖查单、取消和退货的模拟场景，以订单终态和退款次数判定任务成功。使用 TRL 训练 10.4 万参数动作策略，对比 SFT、DPO、GRPO 与仅终态奖励消融；固定 41 个留出场景，随机初始化完成 0 个，SFT 完成 32 个，后续三个分支均为 32 个。
+项目简介　为顾客与商家开发双端工作台，覆盖查单、推荐、政策问答与经营分析。Python 编排 Agent，Java 负责订单权限与事务，前端呈现工具轨迹、审核状态和经营数据。
+
+• 多 Agent 编排与检索　基于 LangGraph 路由至 7 类专家，支持跨 Agent 委托。按 token 预算组织近期原文、摘要和跨会话画像。4 类知识库的 14 个查询上，LIKE 与 BM25 的 MRR 分别为 0.7857、0.8214。
+
+• Java 全栈与经营分析　以 Spring Boot 和Spring AI Alibaba串联顾客确认、商家审核与结果回查。将经营查询映射为受控 SQL，返回指标口径及样例单号，在 38 万笔合成订单及等量明细上逐组核对笔数与金额。
+
+• Agent Harness 与恢复　通过 MCP 提供 5 个带身份校验的业务工具，按阶段保存执行断点。模拟建单成功后回执丢失，通过幂等键和请求指纹取回原工单。Redis Streams 重投测试中，8 条消息仅生成 4 条通知。
+
+• 多轮 Agent RL　单卡 RTX 5090 对 Qwen2.5-0.5B-Instruct 做 LoRA SFT 与 GRPO。模型连续选择工具和订单参数，按终态与违规写入计分。3 个种子共采样 384 条完整训练轨迹，同一 64 题上平均成功率由 56.25% 至 58.85%，其中 1 组回落。

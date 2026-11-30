@@ -4,10 +4,10 @@
 
 ## V3 混合架构与验收
 
-V3 工作台由 FastAPI / LangGraph 编排，Java 21 / Spring Boot 提供带身份校验的订单、库存和售后工具。MySQL 保存工单和审计记录，Redis Streams 投递通知。训练目录提供 192 个电商模拟任务及 SFT、DPO、GRPO 的实测对照。
+V3 工作台由 FastAPI / LangGraph 编排，Java 21 / Spring Boot 提供带身份校验的订单、库存和售后工具。MySQL 保存工单和审计记录，Redis Streams 投递通知。新版训练用 Qwen2.5-0.5B-Instruct 在模拟器内连续选工具、执行并接收反馈。单卡 RTX 5090 完成三组 LoRA SFT 与多轮 GRPO 对照，适配器另有断点续训验证。
 
 - [源码借鉴、运行步骤、评测结果与投递方向](docs/V3-源码融合与验收.md)
-- [五服务 Docker Compose](compose.v3.yml) · [原生集成验证](scripts/verify_native_stack.py) · [训练入口](ai-training/train.py)
+- [五服务 Docker Compose](compose.v3.yml) · [原生集成验证](scripts/verify_native_stack.py) · [多轮训练与复现](ai-training/multiturn/README.md) · [三种子评测报告](docs/evidence/multiturn/summary.json)
 
 下面的命令运行原有 SQLite 单机演示。V3 混合架构请使用上方运行步骤。
 

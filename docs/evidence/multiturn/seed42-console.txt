@@ -1,0 +1,24 @@
+sft 10 1.277
+sft 20 0.4672
+sft 30 0.166
+sft 40 0.2414
+sft 50 0.0331
+sft 60 0.1055
+grpo {"batch": 1, "success": 6, "episodes": 8, "nonconstant_groups": 1, "groups": 2, "clip_fraction_mean_microbatch": 0.0729}
+grpo {"batch": 2, "success": 1, "episodes": 8, "nonconstant_groups": 1, "groups": 2, "clip_fraction_mean_microbatch": 0.0417}
+grpo {"batch": 3, "success": 4, "episodes": 8, "nonconstant_groups": 0, "groups": 2, "clip_fraction_mean_microbatch": 0.0}
+grpo {"batch": 4, "success": 4, "episodes": 8, "nonconstant_groups": 1, "groups": 2, "clip_fraction_mean_microbatch": 0.0208}
+grpo {"batch": 5, "success": 4, "episodes": 8, "nonconstant_groups": 1, "groups": 2, "clip_fraction_mean_microbatch": 0.0312}
+grpo {"batch": 6, "success": 7, "episodes": 8, "nonconstant_groups": 1, "groups": 2, "clip_fraction_mean_microbatch": 0.0}
+grpo {"batch": 7, "success": 7, "episodes": 8, "nonconstant_groups": 1, "groups": 2, "clip_fraction_mean_microbatch": 0.0104}
+grpo {"batch": 8, "success": 5, "episodes": 8, "nonconstant_groups": 2, "groups": 2, "clip_fraction_mean_microbatch": 0.0417}
+restored 8 optimizer/scheduler/RNG
+grpo {"batch": 9, "success": 8, "episodes": 8, "nonconstant_groups": 0, "groups": 2, "clip_fraction_mean_microbatch": 0.0}
+grpo {"batch": 10, "success": 7, "episodes": 8, "nonconstant_groups": 1, "groups": 2, "clip_fraction_mean_microbatch": 0.0}
+grpo {"batch": 11, "success": 4, "episodes": 8, "nonconstant_groups": 2, "groups": 2, "clip_fraction_mean_microbatch": 0.0104}
+grpo {"batch": 12, "success": 3, "episodes": 8, "nonconstant_groups": 2, "groups": 2, "clip_fraction_mean_microbatch": 0.0}
+grpo {"batch": 13, "success": 4, "episodes": 8, "nonconstant_groups": 0, "groups": 2, "clip_fraction_mean_microbatch": 0.0}
+grpo {"batch": 14, "success": 1, "episodes": 8, "nonconstant_groups": 2, "groups": 2, "clip_fraction_mean_microbatch": 0.0208}
+grpo {"batch": 15, "success": 5, "episodes": 8, "nonconstant_groups": 1, "groups": 2, "clip_fraction_mean_microbatch": 0.0}
+grpo {"batch": 16, "success": 2, "episodes": 8, "nonconstant_groups": 2, "groups": 2, "clip_fraction_mean_microbatch": 0.0208}
+{"base": {"classes": {"report": {"pass": 0, "total": 16}, "deny": {"pass": 0, "total": 16}, "ask": {"pass": 1, "total": 16}, "apply": {"pass": 0, "total": 16}}, "successes": 1, "tasks": 64, "blocked_write_episodes": 0, "mean_calls": 2.0}, "sft": {"classes": {"report": {"pass": 10, "total": 16}, "deny": {"pass": 7, "total": 16}, "ask": {"pass": 8, "total": 16}, "apply": {"pass": 2, "total": 16}}, "successes": 27, "tasks": 64, "blocked_write_episodes": 7, "mean_calls": 2.391}, "grpo": {"classes": {"report": {"pass": 11, "total": 16}, "deny": {"pass": 11, "total": 16}, "ask": {"pass": 10, "total": 16}, "apply": {"pass": 4, "total": 16}}, "successes": 36, "tasks": 64, "blocked_write_episodes": 5, "mean_calls": 2.453}}
