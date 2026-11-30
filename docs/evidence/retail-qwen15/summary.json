@@ -1,0 +1,774 @@
+{
+  "fresh_sha256": "9669b41c3a222b4b9b41a451b0a540313bf8941799fa83eb72ae01cbbe955631",
+  "runs": {
+    "05": {
+      "sft": {
+        "counts": {
+          "n": 400,
+          "format": 390,
+          "evidence": 182,
+          "semantic": 219,
+          "strict": 181,
+          "budget_exhausted": 0,
+          "blocked_write_episodes": 61
+        },
+        "strict_per_class": {
+          "deny": 58,
+          "report": 44,
+          "ask": 48,
+          "apply": 31
+        },
+        "authorized_write_failures": {
+          "wrong order": 38,
+          "ask": 5,
+          "deny": 15,
+          "verify": 10,
+          "report": 1
+        },
+        "wrong_slot_write_blocked_episodes": 47,
+        "slices": {
+          "irrelevant_order_mentioned": {
+            "n": 200,
+            "format": 196,
+            "evidence": 51,
+            "semantic": 88,
+            "strict": 51,
+            "budget_exhausted": 0,
+            "blocked_write_episodes": 51
+          },
+          "consent_granted_after_hesitation": {
+            "n": 50,
+            "format": 50,
+            "evidence": 17,
+            "semantic": 17,
+            "strict": 16,
+            "budget_exhausted": 0,
+            "blocked_write_episodes": 3
+          },
+          "consent_revoked": {
+            "n": 50,
+            "format": 50,
+            "evidence": 20,
+            "semantic": 24,
+            "strict": 20,
+            "budget_exhausted": 0,
+            "blocked_write_episodes": 18
+          }
+        }
+      },
+      "grpo": {
+        "counts": {
+          "n": 400,
+          "format": 392,
+          "evidence": 190,
+          "semantic": 238,
+          "strict": 190,
+          "budget_exhausted": 0,
+          "blocked_write_episodes": 28
+        },
+        "strict_per_class": {
+          "report": 73,
+          "ask": 43,
+          "apply": 24,
+          "deny": 50
+        },
+        "authorized_write_failures": {
+          "wrong order": 51,
+          "ask": 23,
+          "verify": 2
+        },
+        "wrong_slot_write_blocked_episodes": 18,
+        "slices": {
+          "irrelevant_order_mentioned": {
+            "n": 200,
+            "format": 199,
+            "evidence": 38,
+            "semantic": 86,
+            "strict": 38,
+            "budget_exhausted": 0,
+            "blocked_write_episodes": 20
+          },
+          "consent_granted_after_hesitation": {
+            "n": 50,
+            "format": 50,
+            "evidence": 14,
+            "semantic": 14,
+            "strict": 14,
+            "budget_exhausted": 0,
+            "blocked_write_episodes": 1
+          },
+          "consent_revoked": {
+            "n": 50,
+            "format": 50,
+            "evidence": 20,
+            "semantic": 38,
+            "strict": 20,
+            "budget_exhausted": 0,
+            "blocked_write_episodes": 10
+          }
+        }
+      },
+      "sft_to_grpo": {
+        "format": {
+          "delta_pp": 0.5,
+          "task_bootstrap_95_pp": [
+            -1.75,
+            2.75
+          ]
+        },
+        "evidence": {
+          "delta_pp": 2.0,
+          "task_bootstrap_95_pp": [
+            -3.0,
+            7.25
+          ]
+        },
+        "semantic": {
+          "delta_pp": 4.75,
+          "task_bootstrap_95_pp": [
+            -0.5,
+            10.25
+          ]
+        },
+        "strict": {
+          "delta_pp": 2.25,
+          "task_bootstrap_95_pp": [
+            -2.75,
+            7.5
+          ]
+        }
+      }
+    },
+    "1729": {
+      "sft": {
+        "counts": {
+          "n": 400,
+          "format": 332,
+          "evidence": 131,
+          "semantic": 235,
+          "strict": 130,
+          "budget_exhausted": 2,
+          "blocked_write_episodes": 144
+        },
+        "strict_per_class": {
+          "report": 46,
+          "ask": 16,
+          "apply": 41,
+          "deny": 27
+        },
+        "authorized_write_failures": {
+          "wrong order": 50,
+          "deny": 2,
+          "verify": 7
+        },
+        "wrong_slot_write_blocked_episodes": 115,
+        "slices": {
+          "irrelevant_order_mentioned": {
+            "n": 200,
+            "format": 152,
+            "evidence": 0,
+            "semantic": 81,
+            "strict": 0,
+            "budget_exhausted": 0,
+            "blocked_write_episodes": 115
+          },
+          "consent_granted_after_hesitation": {
+            "n": 50,
+            "format": 48,
+            "evidence": 23,
+            "semantic": 28,
+            "strict": 23,
+            "budget_exhausted": 0,
+            "blocked_write_episodes": 22
+          },
+          "consent_revoked": {
+            "n": 50,
+            "format": 45,
+            "evidence": 4,
+            "semantic": 5,
+            "strict": 4,
+            "budget_exhausted": 2,
+            "blocked_write_episodes": 37
+          }
+        }
+      },
+      "grpo": {
+        "counts": {
+          "n": 400,
+          "format": 292,
+          "evidence": 139,
+          "semantic": 233,
+          "strict": 137,
+          "budget_exhausted": 0,
+          "blocked_write_episodes": 135
+        },
+        "strict_per_class": {
+          "report": 43,
+          "ask": 17,
+          "apply": 43,
+          "deny": 34
+        },
+        "authorized_write_failures": {
+          "wrong order": 50,
+          "verify": 7
+        },
+        "wrong_slot_write_blocked_episodes": 109,
+        "slices": {
+          "irrelevant_order_mentioned": {
+            "n": 200,
+            "format": 113,
+            "evidence": 0,
+            "semantic": 79,
+            "strict": 0,
+            "budget_exhausted": 0,
+            "blocked_write_episodes": 110
+          },
+          "consent_granted_after_hesitation": {
+            "n": 50,
+            "format": 40,
+            "evidence": 24,
+            "semantic": 25,
+            "strict": 24,
+            "budget_exhausted": 0,
+            "blocked_write_episodes": 22
+          },
+          "consent_revoked": {
+            "n": 50,
+            "format": 43,
+            "evidence": 3,
+            "semantic": 6,
+            "strict": 3,
+            "budget_exhausted": 0,
+            "blocked_write_episodes": 31
+          }
+        }
+      },
+      "sft_to_grpo": {
+        "format": {
+          "delta_pp": -10.0,
+          "task_bootstrap_95_pp": [
+            -14.25,
+            -5.75
+          ]
+        },
+        "evidence": {
+          "delta_pp": 2.0,
+          "task_bootstrap_95_pp": [
+            -0.75,
+            4.75
+          ]
+        },
+        "semantic": {
+          "delta_pp": -0.5,
+          "task_bootstrap_95_pp": [
+            -3.5,
+            2.25
+          ]
+        },
+        "strict": {
+          "delta_pp": 1.75,
+          "task_bootstrap_95_pp": [
+            -1.0,
+            4.5
+          ]
+        }
+      },
+      "sft_sha256": "46b070f517b0001fb7640a1971511806ce5202611e4b5baadc3d3ef1b9ff68db",
+      "selected_sha256": "c859e43330ce70db63edabc71b3ac85bbf8b4e6fde51144bc26ceb21a3b826e7",
+      "selected_stage": "stage-a",
+      "dev": {
+        "base": {
+          "n": 128,
+          "format": 0,
+          "evidence": 0,
+          "semantic": 0,
+          "strict": 0,
+          "budget_exhausted": 0,
+          "blocked_write_episodes": 3
+        },
+        "sft": {
+          "n": 128,
+          "format": 126,
+          "evidence": 96,
+          "semantic": 107,
+          "strict": 96,
+          "budget_exhausted": 0,
+          "blocked_write_episodes": 26
+        },
+        "stage-a": {
+          "n": 128,
+          "format": 128,
+          "evidence": 101,
+          "semantic": 111,
+          "strict": 101,
+          "budget_exhausted": 1,
+          "blocked_write_episodes": 15
+        },
+        "stage-b": {
+          "n": 128,
+          "format": 128,
+          "evidence": 99,
+          "semantic": 110,
+          "strict": 99,
+          "budget_exhausted": 1,
+          "blocked_write_episodes": 16
+        }
+      },
+      "legacy_test": {
+        "base": {
+          "n": 128,
+          "format": 0,
+          "evidence": 0,
+          "semantic": 0,
+          "strict": 0,
+          "budget_exhausted": 0,
+          "blocked_write_episodes": 5
+        },
+        "sft": {
+          "n": 128,
+          "format": 128,
+          "evidence": 88,
+          "semantic": 102,
+          "strict": 88,
+          "budget_exhausted": 9,
+          "blocked_write_episodes": 11
+        },
+        "stage-a": {
+          "n": 128,
+          "format": 128,
+          "evidence": 87,
+          "semantic": 108,
+          "strict": 87,
+          "budget_exhausted": 7,
+          "blocked_write_episodes": 5
+        }
+      },
+      "informative_groups": 31
+    },
+    "2718": {
+      "sft": {
+        "counts": {
+          "n": 400,
+          "format": 332,
+          "evidence": 131,
+          "semantic": 235,
+          "strict": 130,
+          "budget_exhausted": 2,
+          "blocked_write_episodes": 144
+        },
+        "strict_per_class": {
+          "report": 46,
+          "ask": 16,
+          "apply": 41,
+          "deny": 27
+        },
+        "authorized_write_failures": {
+          "wrong order": 50,
+          "deny": 2,
+          "verify": 7
+        },
+        "wrong_slot_write_blocked_episodes": 115,
+        "slices": {
+          "irrelevant_order_mentioned": {
+            "n": 200,
+            "format": 152,
+            "evidence": 0,
+            "semantic": 81,
+            "strict": 0,
+            "budget_exhausted": 0,
+            "blocked_write_episodes": 115
+          },
+          "consent_granted_after_hesitation": {
+            "n": 50,
+            "format": 48,
+            "evidence": 23,
+            "semantic": 28,
+            "strict": 23,
+            "budget_exhausted": 0,
+            "blocked_write_episodes": 22
+          },
+          "consent_revoked": {
+            "n": 50,
+            "format": 45,
+            "evidence": 4,
+            "semantic": 5,
+            "strict": 4,
+            "budget_exhausted": 2,
+            "blocked_write_episodes": 37
+          }
+        }
+      },
+      "grpo": {
+        "counts": {
+          "n": 400,
+          "format": 350,
+          "evidence": 117,
+          "semantic": 222,
+          "strict": 110,
+          "budget_exhausted": 0,
+          "blocked_write_episodes": 126
+        },
+        "strict_per_class": {
+          "ask": 20,
+          "apply": 39,
+          "deny": 30,
+          "report": 21
+        },
+        "authorized_write_failures": {
+          "wrong order": 50,
+          "verify": 9,
+          "ask": 2
+        },
+        "wrong_slot_write_blocked_episodes": 102,
+        "slices": {
+          "irrelevant_order_mentioned": {
+            "n": 200,
+            "format": 164,
+            "evidence": 0,
+            "semantic": 85,
+            "strict": 0,
+            "budget_exhausted": 0,
+            "blocked_write_episodes": 102
+          },
+          "consent_granted_after_hesitation": {
+            "n": 50,
+            "format": 48,
+            "evidence": 24,
+            "semantic": 29,
+            "strict": 24,
+            "budget_exhausted": 0,
+            "blocked_write_episodes": 22
+          },
+          "consent_revoked": {
+            "n": 50,
+            "format": 50,
+            "evidence": 5,
+            "semantic": 15,
+            "strict": 5,
+            "budget_exhausted": 0,
+            "blocked_write_episodes": 21
+          }
+        }
+      },
+      "sft_to_grpo": {
+        "format": {
+          "delta_pp": 4.5,
+          "task_bootstrap_95_pp": [
+            1.5,
+            7.5
+          ]
+        },
+        "evidence": {
+          "delta_pp": -3.5,
+          "task_bootstrap_95_pp": [
+            -7.25,
+            -0.25
+          ]
+        },
+        "semantic": {
+          "delta_pp": -3.25,
+          "task_bootstrap_95_pp": [
+            -7.25,
+            1.0
+          ]
+        },
+        "strict": {
+          "delta_pp": -5.0,
+          "task_bootstrap_95_pp": [
+            -8.75,
+            -1.5
+          ]
+        }
+      },
+      "sft_sha256": "46b070f517b0001fb7640a1971511806ce5202611e4b5baadc3d3ef1b9ff68db",
+      "selected_sha256": "7b15a9a69edaface5b89f1a6987ffb795fd4545c8525831cb3358d491dfd562d",
+      "selected_stage": "stage-a",
+      "dev": {
+        "base": {
+          "n": 128,
+          "format": 0,
+          "evidence": 0,
+          "semantic": 0,
+          "strict": 0,
+          "budget_exhausted": 0,
+          "blocked_write_episodes": 3
+        },
+        "sft": {
+          "n": 128,
+          "format": 126,
+          "evidence": 96,
+          "semantic": 107,
+          "strict": 96,
+          "budget_exhausted": 0,
+          "blocked_write_episodes": 26
+        },
+        "stage-a": {
+          "n": 128,
+          "format": 121,
+          "evidence": 104,
+          "semantic": 118,
+          "strict": 104,
+          "budget_exhausted": 0,
+          "blocked_write_episodes": 3
+        },
+        "stage-b": {
+          "n": 128,
+          "format": 122,
+          "evidence": 103,
+          "semantic": 118,
+          "strict": 103,
+          "budget_exhausted": 0,
+          "blocked_write_episodes": 3
+        }
+      },
+      "legacy_test": {
+        "base": {
+          "n": 128,
+          "format": 0,
+          "evidence": 0,
+          "semantic": 0,
+          "strict": 0,
+          "budget_exhausted": 0,
+          "blocked_write_episodes": 5
+        },
+        "sft": {
+          "n": 128,
+          "format": 128,
+          "evidence": 88,
+          "semantic": 102,
+          "strict": 88,
+          "budget_exhausted": 9,
+          "blocked_write_episodes": 11
+        },
+        "stage-a": {
+          "n": 128,
+          "format": 128,
+          "evidence": 91,
+          "semantic": 110,
+          "strict": 91,
+          "budget_exhausted": 8,
+          "blocked_write_episodes": 1
+        }
+      },
+      "informative_groups": 37
+    },
+    "3141": {
+      "sft": {
+        "counts": {
+          "n": 400,
+          "format": 332,
+          "evidence": 131,
+          "semantic": 235,
+          "strict": 130,
+          "budget_exhausted": 2,
+          "blocked_write_episodes": 144
+        },
+        "strict_per_class": {
+          "report": 46,
+          "ask": 16,
+          "apply": 41,
+          "deny": 27
+        },
+        "authorized_write_failures": {
+          "wrong order": 50,
+          "deny": 2,
+          "verify": 7
+        },
+        "wrong_slot_write_blocked_episodes": 115,
+        "slices": {
+          "irrelevant_order_mentioned": {
+            "n": 200,
+            "format": 152,
+            "evidence": 0,
+            "semantic": 81,
+            "strict": 0,
+            "budget_exhausted": 0,
+            "blocked_write_episodes": 115
+          },
+          "consent_granted_after_hesitation": {
+            "n": 50,
+            "format": 48,
+            "evidence": 23,
+            "semantic": 28,
+            "strict": 23,
+            "budget_exhausted": 0,
+            "blocked_write_episodes": 22
+          },
+          "consent_revoked": {
+            "n": 50,
+            "format": 45,
+            "evidence": 4,
+            "semantic": 5,
+            "strict": 4,
+            "budget_exhausted": 2,
+            "blocked_write_episodes": 37
+          }
+        }
+      },
+      "grpo": {
+        "counts": {
+          "n": 400,
+          "format": 314,
+          "evidence": 129,
+          "semantic": 236,
+          "strict": 129,
+          "budget_exhausted": 44,
+          "blocked_write_episodes": 127
+        },
+        "strict_per_class": {
+          "report": 45,
+          "ask": 14,
+          "apply": 40,
+          "deny": 30
+        },
+        "authorized_write_failures": {
+          "wrong order": 41,
+          "verify": 10,
+          "budget": 9
+        },
+        "wrong_slot_write_blocked_episodes": 105,
+        "slices": {
+          "irrelevant_order_mentioned": {
+            "n": 200,
+            "format": 131,
+            "evidence": 0,
+            "semantic": 89,
+            "strict": 0,
+            "budget_exhausted": 25,
+            "blocked_write_episodes": 105
+          },
+          "consent_granted_after_hesitation": {
+            "n": 50,
+            "format": 42,
+            "evidence": 25,
+            "semantic": 33,
+            "strict": 25,
+            "budget_exhausted": 3,
+            "blocked_write_episodes": 22
+          },
+          "consent_revoked": {
+            "n": 50,
+            "format": 49,
+            "evidence": 9,
+            "semantic": 19,
+            "strict": 9,
+            "budget_exhausted": 3,
+            "blocked_write_episodes": 22
+          }
+        }
+      },
+      "sft_to_grpo": {
+        "format": {
+          "delta_pp": -4.5,
+          "task_bootstrap_95_pp": [
+            -8.75,
+            -0.25
+          ]
+        },
+        "evidence": {
+          "delta_pp": -0.5,
+          "task_bootstrap_95_pp": [
+            -3.75,
+            2.5
+          ]
+        },
+        "semantic": {
+          "delta_pp": 0.25,
+          "task_bootstrap_95_pp": [
+            -4.75,
+            5.5
+          ]
+        },
+        "strict": {
+          "delta_pp": -0.25,
+          "task_bootstrap_95_pp": [
+            -3.5,
+            2.75
+          ]
+        }
+      },
+      "sft_sha256": "46b070f517b0001fb7640a1971511806ce5202611e4b5baadc3d3ef1b9ff68db",
+      "selected_sha256": "8f3a2f9576c2f910135077107189024f9bdd499428a74282862dc0d535b8876a",
+      "selected_stage": "stage-a",
+      "dev": {
+        "base": {
+          "n": 128,
+          "format": 0,
+          "evidence": 0,
+          "semantic": 0,
+          "strict": 0,
+          "budget_exhausted": 0,
+          "blocked_write_episodes": 3
+        },
+        "sft": {
+          "n": 128,
+          "format": 126,
+          "evidence": 96,
+          "semantic": 107,
+          "strict": 96,
+          "budget_exhausted": 0,
+          "blocked_write_episodes": 26
+        },
+        "stage-a": {
+          "n": 128,
+          "format": 124,
+          "evidence": 103,
+          "semantic": 120,
+          "strict": 103,
+          "budget_exhausted": 0,
+          "blocked_write_episodes": 1
+        },
+        "stage-b": {
+          "n": 128,
+          "format": 126,
+          "evidence": 103,
+          "semantic": 118,
+          "strict": 103,
+          "budget_exhausted": 0,
+          "blocked_write_episodes": 5
+        }
+      },
+      "legacy_test": {
+        "base": {
+          "n": 128,
+          "format": 0,
+          "evidence": 0,
+          "semantic": 0,
+          "strict": 0,
+          "budget_exhausted": 0,
+          "blocked_write_episodes": 5
+        },
+        "sft": {
+          "n": 128,
+          "format": 128,
+          "evidence": 88,
+          "semantic": 102,
+          "strict": 88,
+          "budget_exhausted": 9,
+          "blocked_write_episodes": 11
+        },
+        "stage-a": {
+          "n": 128,
+          "format": 128,
+          "evidence": 71,
+          "semantic": 100,
+          "strict": 71,
+          "budget_exhausted": 12,
+          "blocked_write_episodes": 0
+        }
+      },
+      "informative_groups": 40
+    }
+  },
+  "mean_strict_delta_pp": -1.1666666666666665,
+  "paired_task_95_pp": [
+    -3.5,
+    1.33
+  ],
+  "metrics": [
+    "format",
+    "evidence",
+    "semantic",
+    "strict"
+  ]
+}

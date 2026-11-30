@@ -56,6 +56,25 @@ def main(root):
                     Counter(r["end"] for r in writes if not r["metrics"]["strict"])
                 ),
             }
+            entry[label]["wrong_slot_write_blocked_episodes"] = sum(
+                any(
+                    tool == "apply" and obs == "write blocked" and slot != r["case"]["target"]
+                    for tool, slot, obs in r["history"]
+                )
+                for r in rs
+            )
+            slices = {
+                "irrelevant_order_mentioned": [
+                    r for r in rs if r["case"]["query"].startswith("另外一笔")
+                ],
+                "consent_granted_after_hesitation": [
+                    r for r in writes if "现在改主意了" in r["case"]["query"]
+                ],
+                "consent_revoked": [
+                    r for r in rs if r["expected"] == "ask" and "收回同意" in r["case"]["query"]
+                ],
+            }
+            entry[label]["slices"] = {key: summarize(subset) for key, subset in slices.items()}
             rows[label] = rs
         entry["sft_to_grpo"] = paired(rows["sft"], rows["grpo"])
         if name != "05":
