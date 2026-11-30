@@ -1,0 +1,107 @@
+{
+  "1729": {
+    "base": {
+      "n": 128,
+      "raw_format": 0,
+      "raw_semantic": 0,
+      "normalized_semantic": 26,
+      "recognized_result_code": 115,
+      "valid_citation_digit": 0,
+      "raw_strict": 0,
+      "normalized_strict": 0,
+      "tool_task_success": 1
+    },
+    "sft": {
+      "n": 128,
+      "raw_format": 126,
+      "raw_semantic": 107,
+      "normalized_semantic": 107,
+      "recognized_result_code": 128,
+      "valid_citation_digit": 126,
+      "raw_strict": 96,
+      "normalized_strict": 96,
+      "tool_task_success": 101
+    },
+    "stage-a": {
+      "n": 128,
+      "raw_format": 128,
+      "raw_semantic": 111,
+      "normalized_semantic": 111,
+      "recognized_result_code": 128,
+      "valid_citation_digit": 128,
+      "raw_strict": 101,
+      "normalized_strict": 101,
+      "tool_task_success": 112
+    }
+  },
+  "2718": {
+    "base": {
+      "n": 128,
+      "raw_format": 0,
+      "raw_semantic": 0,
+      "normalized_semantic": 26,
+      "recognized_result_code": 115,
+      "valid_citation_digit": 0,
+      "raw_strict": 0,
+      "normalized_strict": 0,
+      "tool_task_success": 1
+    },
+    "sft": {
+      "n": 128,
+      "raw_format": 126,
+      "raw_semantic": 107,
+      "normalized_semantic": 107,
+      "recognized_result_code": 128,
+      "valid_citation_digit": 126,
+      "raw_strict": 96,
+      "normalized_strict": 96,
+      "tool_task_success": 101
+    },
+    "stage-a": {
+      "n": 128,
+      "raw_format": 121,
+      "raw_semantic": 118,
+      "normalized_semantic": 118,
+      "recognized_result_code": 128,
+      "valid_citation_digit": 121,
+      "raw_strict": 104,
+      "normalized_strict": 104,
+      "tool_task_success": 123
+    }
+  },
+  "3141": {
+    "base": {
+      "n": 128,
+      "raw_format": 0,
+      "raw_semantic": 0,
+      "normalized_semantic": 26,
+      "recognized_result_code": 115,
+      "valid_citation_digit": 0,
+      "raw_strict": 0,
+      "normalized_strict": 0,
+      "tool_task_success": 1
+    },
+    "sft": {
+      "n": 128,
+      "raw_format": 126,
+      "raw_semantic": 107,
+      "normalized_semantic": 107,
+      "recognized_result_code": 128,
+      "valid_citation_digit": 126,
+      "raw_strict": 96,
+      "normalized_strict": 96,
+      "tool_task_success": 101
+    },
+    "stage-a": {
+      "n": 128,
+      "raw_format": 124,
+      "raw_semantic": 120,
+      "normalized_semantic": 120,
+      "recognized_result_code": 128,
+      "valid_citation_digit": 124,
+      "raw_strict": 103,
+      "normalized_strict": 103,
+      "tool_task_success": 126
+    }
+  }
+}
