@@ -283,6 +283,11 @@ async function sendChat() {
     if (t === 'router') {
       appendTraceLine(traceBody, 'router', 'router',
         `intent=<b>${ev.intent}</b> · 信心 ${(ev.confidence*100).toFixed(0)}% · ${escape(ev.reasoning || '')}`);
+    } else if (t === 'complete' && ev.intent === 'after_sales') {
+      const link = document.createElement('a');
+      link.href = '/returns';
+      link.textContent = '申请退货或查看工单进度 →';
+      bubble.append(document.createElement('br'), link);
     } else if (t === 'agent_start') {
       appendTraceLine(traceBody, 'agent_start', ev.agent, escape(ev.description || ''));
     } else if (t === 'thought') {

@@ -11,3 +11,6 @@ uploads
 volumes
 data/*
 !data/order.example.csv
+backend-java/
+ai-training/
+docs/evidence/

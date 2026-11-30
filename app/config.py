@@ -1,5 +1,7 @@
 """统一配置"""
 
+from typing import Literal
+from pydantic import Field, SecretStr
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
@@ -9,7 +11,7 @@ class Settings(BaseSettings):
     )
 
     app_name: str = "SuperBizAgent"
-    app_version: str = "2.0.0"
+    app_version: str = "3.0.0"
     debug: bool = False
     host: str = "127.0.0.1"  # 本地开发用 127.0.0.1；如需局域网访问改为 0.0.0.0
     port: int = 9900
@@ -19,6 +21,12 @@ class Settings(BaseSettings):
     dashscope_api_base: str = "https://dashscope.aliyuncs.com/compatible-mode/v1"
     dashscope_model: str = "qwen-max"
     dashscope_embedding_model: str = "text-embedding-v4"
+
+    order_import_limit: int = Field(5000, ge=0, description="启动导入上限，0 表示全量")
+    commerce_url: str = ""
+    superbiz_jwt_secret: SecretStr = SecretStr("")
+    after_sales_strategy: Literal["delegate", "direct", "react"] = "delegate"
+    agent_timeout_seconds: float = Field(120.0, gt=0)
 
     # Milvus / RAG
     milvus_host: str = "localhost"

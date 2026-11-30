@@ -1,0 +1,40 @@
+{
+  "seed": 42,
+  "train_scenarios": 151,
+  "test_scenarios": 41,
+  "sft_steps": 180,
+  "policy_steps_per_branch": 24,
+  "parameters": 104448,
+  "stages": {
+    "base": {
+      "tasks": 41,
+      "successes": 0,
+      "step_accuracy": 0.0,
+      "actions": 41
+    },
+    "sft": {
+      "tasks": 41,
+      "successes": 32,
+      "step_accuracy": 0.9237,
+      "actions": 118
+    },
+    "dpo": {
+      "tasks": 41,
+      "successes": 32,
+      "step_accuracy": 0.9237,
+      "actions": 118
+    },
+    "grpo": {
+      "tasks": 41,
+      "successes": 32,
+      "step_accuracy": 0.9237,
+      "actions": 118
+    },
+    "grpo_terminal_only": {
+      "tasks": 41,
+      "successes": 32,
+      "step_accuracy": 0.9237,
+      "actions": 118
+    }
+  }
+}

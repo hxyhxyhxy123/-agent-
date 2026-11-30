@@ -2,13 +2,14 @@
 
 策略：
 - 启用 Milvus 时走真正的向量检索
-- 未启用时降级为 SQLite knowledge_chunks 表的 LIKE 模糊搜索（离线可用）
+- 未启用时降级为 SQLite knowledge_chunks 表的 FTS5/BM25 词法检索，缺少 FTS5 时使用 LIKE（离线可用）
 """
 
 from __future__ import annotations
 
 import hashlib
 import sqlite3
+import re
 from datetime import datetime
 from typing import Any
 
@@ -27,6 +28,17 @@ COLLECTIONS = {
 }
 
 
+def lexical_tokens(text: str) -> list[str]:
+    """中文连续片段取相邻二元组，英文与货号按词保留。"""
+    tokens = []
+    for part in re.findall(r"[\u3400-\u9fff]+|[a-z0-9]+", text.casefold()):
+        if len(part) > 1 and "\u3400" <= part[0] <= "\u9fff":
+            tokens.extend(part[i:i + 2] for i in range(len(part) - 1))
+        else:
+            tokens.append(part)
+    return tokens
+
+
 def _ensure_fallback_table():
     conn = get_connection()
     conn.execute("""
@@ -39,10 +51,21 @@ def _ensure_fallback_table():
         )
     """)
     conn.execute("CREATE INDEX IF NOT EXISTS idx_chunks_coll ON knowledge_chunks(collection);")
-    conn.commit()
-
-
-_ensure_fallback_table()
+    try:
+        conn.execute("CREATE VIRTUAL TABLE IF NOT EXISTS knowledge_fts USING fts5(tokens,chunk_key UNINDEXED)")
+        conn.execute("SELECT rowid FROM knowledge_fts LIMIT 0")
+    except sqlite3.OperationalError as exc:
+        if "no such module: fts5" not in str(exc).lower():
+            raise
+        conn.commit()
+        return False
+    with conn:
+        conn.execute("BEGIN IMMEDIATE")
+        missing = conn.execute("""SELECT chunk_id,content FROM knowledge_chunks
+            WHERE chunk_id NOT IN (SELECT chunk_key FROM knowledge_fts)""")
+        conn.executemany("INSERT INTO knowledge_fts(tokens,chunk_key) VALUES (?,?)",
+                         ((" ".join(lexical_tokens(row["content"])), row["chunk_id"]) for row in missing))
+    return True
 
 
 def _chunk_id(collection: str, text: str) -> str:
@@ -85,7 +108,10 @@ class RAGService:
 
     def __init__(self):
         self._embeddings = None
-        self._initialized = False
+        self.has_fts = None
+
+    def initialize_sqlite(self):
+        self.has_fts = _ensure_fallback_table()
 
     def _ensure_milvus_collections(self):
         if not milvus_manager.is_ready:
@@ -122,6 +148,8 @@ class RAGService:
         texts: list[str],
         metadatas: list[dict] | None = None,
     ) -> int:
+        if self.has_fts is None:
+            self.initialize_sqlite()
         if not texts:
             return 0
         metadatas = metadatas or [{} for _ in texts]
@@ -158,16 +186,20 @@ class RAGService:
         import json
         conn = get_connection()
         now = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
-        for text, meta in zip(texts, metadatas):
-            conn.execute(
-                """INSERT INTO knowledge_chunks (chunk_id, collection, content, metadata, created_at)
-                   VALUES (?,?,?,?,?)
-                   ON CONFLICT(chunk_id) DO UPDATE SET
-                     content=excluded.content, metadata=excluded.metadata""",
-                (_chunk_id(collection, text), collection, text,
-                 json.dumps(meta, ensure_ascii=False), now),
-            )
-        conn.commit()
+        with conn:
+            for text, meta in zip(texts, metadatas, strict=True):
+                key = _chunk_id(collection, text)
+                metadata = json.dumps(meta, ensure_ascii=False)
+                inserted = conn.execute(
+                    """INSERT INTO knowledge_chunks (chunk_id, collection, content, metadata, created_at)
+                       VALUES (?,?,?,?,?) ON CONFLICT(chunk_id) DO NOTHING""",
+                    (key, collection, text, metadata, now),
+                ).rowcount
+                if not inserted:
+                    conn.execute("UPDATE knowledge_chunks SET metadata=? WHERE chunk_id=?", (metadata, key))
+                elif self.has_fts:
+                    conn.execute("INSERT INTO knowledge_fts(tokens,chunk_key) VALUES (?,?)",
+                                 (" ".join(lexical_tokens(text)), key))
 
     def search(
         self,
@@ -175,7 +207,7 @@ class RAGService:
         query: str,
         top_k: int | None = None,
     ) -> list[dict[str, Any]]:
-        top_k = top_k or config.rag_top_k
+        top_k = min(100, max(1, top_k or config.rag_top_k))
 
         if milvus_manager.is_ready:
             try:
@@ -197,9 +229,26 @@ class RAGService:
                         for h in hits
                     ]
             except Exception as e:
-                logger.warning(f"[RAG] Milvus search failed, fallback to LIKE: {e}")
+                logger.warning(f"[RAG] Milvus search failed, fallback to SQLite: {e}")
 
-        # SQLite LIKE fallback：对 query 切词作 OR LIKE
+        return self.search_sqlite(collection, query, top_k)
+
+    def search_sqlite(self, collection: str, query: str, top_k: int) -> list[dict]:
+        if self.has_fts is None:
+            self.initialize_sqlite()
+        if self.has_fts:
+            tokens = _expand_keywords(list(dict.fromkeys(lexical_tokens(query[:2048]))))[:96]
+            if not tokens:
+                return []
+            expression = " OR ".join(f'"{token}"' for token in tokens)
+            rows = get_connection().execute(
+                """SELECT c.content,c.metadata,-knowledge_fts.rank AS score
+                   FROM knowledge_fts JOIN knowledge_chunks c ON c.chunk_id=knowledge_fts.chunk_key
+                   WHERE knowledge_fts MATCH ? AND c.collection=?
+                   ORDER BY knowledge_fts.rank,c.chunk_id LIMIT ?""",
+                (expression, collection, top_k),
+            )
+            return [dict(row) for row in rows]
         return self._sqlite_search(collection, query, top_k)
 
     def _sqlite_search(self, collection: str, query: str, top_k: int) -> list[dict]:
@@ -246,6 +295,8 @@ class RAGService:
         return scored[:top_k]
 
     def list_collections_info(self) -> list[dict]:
+        if self.has_fts is None:
+            self.initialize_sqlite()
         conn = get_connection()
         rows = conn.execute(
             "SELECT collection, COUNT(*) as cnt FROM knowledge_chunks GROUP BY collection"

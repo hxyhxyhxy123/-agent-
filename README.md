@@ -2,6 +2,47 @@
 
 > C 端顾客 + B 端商家双视角的多 Agent 体系。公开仓库提供源码、项目文档和合成演示数据。
 
+## V3 混合架构与验收
+
+V3 工作台由 FastAPI / LangGraph 编排，Java 21 / Spring Boot 提供带身份校验的订单、库存和售后工具。MySQL 保存工单和审计记录，Redis Streams 投递通知。训练目录提供 192 个电商模拟任务及 SFT、DPO、GRPO 的实测对照。
+
+- [源码借鉴、运行步骤、评测结果与投递方向](docs/V3-源码融合与验收.md)
+- [五服务 Docker Compose](compose.v3.yml) · [原生集成验证](scripts/verify_native_stack.py) · [训练入口](ai-training/train.py)
+
+下面的命令运行原有 SQLite 单机演示。V3 混合架构请使用上方运行步骤。
+
+## 售后申请与本地复现
+
+顾客端和商家端均可进入 `/returns`。聊天 Agent 提供订单与政策咨询，实际工单由顾客确认后进入审核队列。运行时把专家节点的工具进度直接送到 SSE；每次聊天请求附带运行编号、顺序号与累计耗时。售后工单另有持久化编号，供重新登录后查询状态转移。
+
+在仓库根目录运行以下 PowerShell 命令。首次运行时将公开样例作为数据源。
+
+```powershell
+uv sync --frozen --extra dev
+if (!(Test-Path data/order.csv)) { Copy-Item data/order.example.csv data/order.csv }
+uv run python -m scripts.issue_return_token customer 103018
+uv run python -m scripts.issue_return_token reviewer support-1
+uv run uvicorn app.main:app --host 127.0.0.1 --port 9900
+```
+
+用各自凭证在两个窗口打开 http://127.0.0.1:9900/returns 。顾客用订单 `3000001` 核对并确认申请。审核员在队列中处理后，顾客刷新可见同一工单的最终状态。凭证摘要、订单归属、确认与审核在服务端校验；数据库事务同时提交状态和事件。当前受理规则为“已签收订单可提交人工审核”，每订单一笔申请，审核通过后由人工继续履约。原有订单浏览、聊天和商家分析沿用本地演示身份；整套服务适用于受控演示环境。
+
+### 实验与验收
+
+```powershell
+uv run python -m pytest tests -q
+uv run python -m scripts.test_memory_service
+uv run python -m scripts.check_mcp_server
+uv run python -m scripts.evaluate_metrics --compare-sqlite --output reports/returns-release.json
+uv run python -m scripts.benchmark_orders --count 380000
+uv run python -m scripts.compare_after_sales
+```
+
+- **检索实验**使用公开样例及内置知识库，13 条固定正例加 1 条动态商品用例。相同证据判分下，LIKE 和 FTS5/BM25 的 Top-4 命中率均为 12/14，MRR 分别为 0.7857 和 0.8214；另有 2 条负例。报告含逐题首次命中排名。数据、模型和评测集变化后请重新测量。
+- **容量实验**在临时数据库中从 6 条公开模板确定性扩展出 380,000 个唯一合成订单，分 1,000 条批写入，按周汇总并核对行数和金额。此次生成 53 份周报。报表耗时覆盖初始化、导入和汇总；原始私有数据及真实用户流量另计。
+- **编排实验**支持 `AFTER_SALES_STRATEGY=delegate|direct|react`。默认保留订单 Agent 委托，另外两组分别由售后节点预取订单工具、由单 Agent 自主选工具。`scripts.compare_after_sales` 默认只列任务；配置 DashScope 凭证后加 `--live --repeats 3` 才执行计费实验。它使用临时数据库、相同的四条合成只读咨询任务与答案关键词代理判分，输出每次调用耗时、外层工具调用、委托次数和模型返回的 token 统计。这个小样本只用于机制回归。
+- **部署检查**用 `/ready` 验证业务表可读，返回 Milvus 连接状态对应的检索后端。Compose 默认仅监听本机端口；已有库会在启动时补齐新表并回填全文索引。
+
 ## 一、设计参考
 
 借鉴以下成熟项目的架构模式：
@@ -50,14 +91,14 @@
 
 ## 三、数据层
 
-启动时从 `data/order.csv` 导入最多 5000 笔订单。公开仓库不分发原始订单、周报表格、运行数据库或上传文件；可以使用 `data/order.example.csv`，也可以提供同格式且有权使用的本地数据。合成样例不用于复现原数据上的历史评估结果。
+启动时默认从 `data/order.csv` 导入最多 5000 笔订单，`ORDER_IMPORT_LIMIT=0` 可全量导入空库。公开仓库不分发原始订单、周报表格、运行数据库或上传文件；可以使用 `data/order.example.csv`，也可以提供同格式且有权使用的本地数据。合成样例不用于复现原数据上的历史评估结果。
 
 | 表 | 来源 | 用途 |
 |----|------|------|
 | `orders` | order.csv 直接导入 | 所有 SQL 工具的数据源 |
 | `weekly_report` | 从 orders 自动聚合 | OpsInsightAgent 周报 |
 | `chat_sessions` | 系统运行时生成 | 会话状态持久化 |
-| `knowledge_chunks` | RAG 索引（兜底） | Milvus 不可用时的降级检索 |
+| `knowledge_chunks` | RAG 索引（兜底） | Milvus 不可用时的词法检索 |
 
 ### 向量库（Milvus）
 
@@ -66,7 +107,7 @@
 - `marketing_copy` — 营销文案
 - `chat_history` — 历史对话
 
-**降级策略**：Milvus 不可用时自动回退到 SQLite LIKE 模糊搜索，应用永远能跑。
+**降级策略**：Milvus 不可用时自动回退到 SQLite FTS5/BM25 词法检索；SQLite 编译时缺少 FTS5 则使用 LIKE。
 
 ## 三点五、分层记忆（Layered Memory）
 
@@ -214,7 +255,7 @@ B 端 AI 运营助手：
 - **工具协议**：MCP stdio Server + LangChain Tools
 - **LLM**：阿里 DashScope（OpenAI 兼容模式，模型 qwen-max）
 - **向量库**：Milvus 2.4 + langchain-milvus（可选，降级到 SQLite）
-- **数据库**：SQLite（WAL 模式，支撑 5000+ 订单离线运行）
+- **数据库**：SQLite（WAL 模式，分批写入，支持全量导入）
 - **前端**：原生 JS + Chart.js + marked.js（无构建步骤，所见即所得）
 
 ## 八、后续可扩展

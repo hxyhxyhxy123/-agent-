@@ -12,18 +12,21 @@ from contextlib import asynccontextmanager  # noqa: E402
 
 from fastapi import FastAPI  # noqa: E402
 from fastapi.middleware.cors import CORSMiddleware  # noqa: E402
-from fastapi.responses import FileResponse  # noqa: E402
+from fastapi.responses import FileResponse, JSONResponse  # noqa: E402
 from fastapi.staticfiles import StaticFiles  # noqa: E402
 from loguru import logger  # noqa: E402
 
-from app.api import chat, csr, customer, health, knowledge, merchant  # noqa: E402
+from app.api import chat, csr, customer, health, knowledge, merchant, returns  # noqa: E402
 from app.core.milvus_client import milvus_manager  # noqa: E402
 from app.db import init_database  # noqa: E402
+from app.services.returns import CaseError  # noqa: E402
 from app.utils.logger import setup_logger  # noqa: E402,F401
 
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
+    from app.services.telemetry import configure
+    configure()
     access_host = "127.0.0.1" if config.host in ("0.0.0.0", "::") else config.host
     base_url = f"http://{access_host}:{config.port}"
     logger.info("=" * 60)
@@ -33,7 +36,13 @@ async def lifespan(app: FastAPI):
     logger.info(f"  商家端 → {base_url}/admin")
     logger.info(f"  接口文档 → {base_url}/docs")
 
-    logger.info("初始化数据库（从 order.csv 灌入真实订单）")
+    if config.commerce_url:
+        init_database(seed_if_empty=False)
+        logger.info("Java 负责业务数据，SQLite 保存访问凭证与工作流断点")
+        yield
+        return
+
+    logger.info("初始化本地演示数据库")
     init_database(seed_if_empty=True)
 
     logger.info("连接 Milvus（如未启用会自动降级）")
@@ -78,6 +87,29 @@ app.add_middleware(
     allow_methods=["*"], allow_headers=["*"],
 )
 
+@app.exception_handler(CaseError)
+async def return_error(request, exc: CaseError):
+    headers = {"WWW-Authenticate": "Bearer"} if exc.status == 401 else {}
+    return JSONResponse({"detail": str(exc)}, status_code=exc.status, headers=headers)
+
+
+@app.get("/returns", include_in_schema=False)
+async def returns_workspace():
+    return FileResponse("static/returns.html")
+
+
+@app.middleware("http")
+async def scope_commerce_deployment(request, call_next):
+    if config.commerce_url:
+        path = request.url.path
+        if path in {"/", "/admin"}:
+            return FileResponse("static/returns.html")
+        if path.startswith("/api/") and not path.startswith("/api/returns/"):
+            return JSONResponse({"detail":"请通过已认证的商务工作台访问"},status_code=404)
+    return await call_next(request)
+
+
+app.include_router(returns.router, prefix="/api", tags=["售后工单"])
 app.include_router(health.router, tags=["健康检查"])
 app.include_router(chat.router, prefix="/api", tags=["统一 Agent 对话"])
 app.include_router(customer.router, prefix="/api", tags=["C 端顾客"])

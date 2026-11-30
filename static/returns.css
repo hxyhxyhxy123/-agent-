@@ -1,0 +1,17 @@
+:root {color-scheme:light}
+body {margin:0;background:#f5f6f3;color:#172a29;font:16px/1.55 system-ui,sans-serif}
+header,main {max-width:1024px;margin:auto;padding:20px clamp(16px,4vw,48px)}
+header,nav,.toolbar {display:flex;align-items:center;gap:18px}
+header {justify-content:space-between;border-bottom:1px solid #cbd4cd}
+header>a {font-weight:800;letter-spacing:-.04em;font-size:24px}
+a {color:#18594e} h1 {font-size:36px} h2 {font-size:20px}
+form,.columns>section {background:#fff;border:1px solid #d4ddd6;border-radius:12px;padding:20px}
+form {display:flex;gap:14px;align-items:end;flex-wrap:wrap;margin:16px 0}
+form h2 {width:100%;margin:0} label {display:grid;gap:4px}
+input,select,button {font:inherit;padding:8px 12px;border-radius:6px;border:1px solid #aabbb4}
+button {cursor:pointer;background:#fff;color:#13554b} form button,.action {background:#14594d;color:white}
+button:disabled {opacity:.55;cursor:wait} [hidden] {display:none!important}
+.columns {display:grid;grid-template-columns:1fr 1.3fr;gap:16px;margin-top:16px}
+.case {display:block;width:100%;text-align:left;margin-bottom:8px} #detail button {margin-right:8px}
+#notice {color:#805012;min-height:1.5em} #detail {overflow-wrap:anywhere}
+@media(max-width:680px){.columns{grid-template-columns:1fr}form label{width:100%}}

@@ -13,9 +13,11 @@ from __future__ import annotations
 import asyncio
 from typing import Any, AsyncGenerator, Literal, TypedDict
 
+from langgraph.config import get_stream_writer
 from langgraph.graph import END, StateGraph
 from loguru import logger
 
+from app.config import config
 from app.agents import peer_directory
 from app.agents.after_sales import after_sales_agent
 from app.agents.anomaly import anomaly_agent
@@ -63,7 +65,6 @@ class SupervisorState(TypedDict, total=False):
     intent: Intent
     extra_context: str
     full_answer: str
-    events: list[dict[str, Any]]
     persisted: bool
 
 
@@ -102,34 +103,16 @@ class LangGraphSupervisor:
             "intent": "chitchat",
             "extra_context": "",
             "full_answer": "",
-            "events": [
-                {
-                    "type": "thought",
-                    "agent": "supervisor",
-                    "content": "已接收请求，正在判定意图…",
-                }
-            ],
             "persisted": False,
         }
 
-        emitted = 0
-        final_state: SupervisorState | None = None
-
+        yield {"type": "thought", "agent": "supervisor", "content": "已接收请求，正在判定意图…"}
         try:
-            async for state in self.graph.astream(initial_state, stream_mode="values"):
-                final_state = state
-                events = state.get("events", [])
-                for ev in events[emitted:]:
-                    yield ev
-                emitted = len(events)
+            async for event in self.graph.astream(initial_state, stream_mode="custom"):
+                yield event
         except Exception as e:
             logger.error(f"[langgraph-supervisor] graph error: {e}")
             yield {"type": "error", "message": str(e)}
-
-        if final_state:
-            events = final_state.get("events", [])
-            for ev in events[emitted:]:
-                yield ev
 
     def _build_graph(self):
         graph = StateGraph(SupervisorState)
@@ -222,8 +205,8 @@ class LangGraphSupervisor:
             intent = "chitchat"
             route = {**route, "intent": intent}
 
-        events = state.get("events", []) + [{"type": "router", **route}]
-        return {**state, "route": route, "intent": intent, "events": events}
+        get_stream_writer()({"type": "router", **route})
+        return {**state, "route": route, "intent": intent}
 
     def _route_to_node(self, state: SupervisorState) -> str:
         return state.get("intent", "chitchat")
@@ -236,41 +219,29 @@ class LangGraphSupervisor:
         return node
 
     async def _recommend_node(self, state: SupervisorState) -> SupervisorState:
-        events = list(state.get("events", []))
-        full_answer = ""
-        try:
-            async for ev in recommend_agent.stream(
-                state["query"],
-                user_id=state.get("user_id"),
-                history=state.get("history", []),
-                extra_context=state.get("extra_context", ""),
-            ):
-                events.append(ev)
-                if ev.get("type") == "answer":
-                    full_answer = ev.get("content", "")
-        except Exception as e:
-            logger.error(f"[langgraph-supervisor] recommend error: {e}")
-            events.append({"type": "error", "message": str(e)})
-            full_answer = f"处理失败：{e}"
-        return {**state, "events": events, "full_answer": full_answer}
+        return await self._run_agent_stream(state, recommend_agent, user_id=state.get("user_id"))
 
-    async def _run_agent_stream(self, state: SupervisorState, agent: Any) -> SupervisorState:
-        events = list(state.get("events", []))
+    async def _run_agent_stream(self, state: SupervisorState, agent: Any, **kwargs) -> SupervisorState:
+        emit = get_stream_writer()
         full_answer = ""
         try:
-            async for ev in agent.stream(
-                state["query"],
-                history=state.get("history", []),
-                extra_context=state.get("extra_context", ""),
-            ):
-                events.append(ev)
-                if ev.get("type") == "answer":
-                    full_answer = ev.get("content", "")
+            async with asyncio.timeout(config.agent_timeout_seconds):
+                async for event in agent.stream(
+                    state["query"], history=state.get("history", []),
+                    extra_context=state.get("extra_context", ""), **kwargs,
+                ):
+                    emit(event)
+                    if event.get("type") == "answer":
+                        full_answer = event.get("content", "")
+        except TimeoutError:
+            full_answer = "本次任务超出时间预算，请稍后重试或联系人工客服。"
+            emit({"type": "error", "reason": "deadline", "message": full_answer})
+            emit({"type": "answer", "agent": state["intent"], "content": full_answer})
         except Exception as e:
             logger.error(f"[langgraph-supervisor] agent error: {e}")
-            events.append({"type": "error", "message": str(e)})
+            emit({"type": "error", "message": str(e)})
             full_answer = f"处理失败：{e}"
-        return {**state, "events": events, "full_answer": full_answer}
+        return {**state, "full_answer": full_answer}
 
     async def _persist_node(self, state: SupervisorState) -> SupervisorState:
         if state.get("persisted"):
@@ -290,17 +261,11 @@ class LangGraphSupervisor:
             )
         except Exception as e:
             logger.error(f"[langgraph-supervisor] persist error: {e}")
-            events = state.get("events", []) + [{"type": "error", "message": f"会话保存失败：{e}"}]
-            return {**state, "events": events, "persisted": False}
+            get_stream_writer()({"type": "error", "message": f"会话保存失败：{e}"})
+            return {**state, "persisted": False}
 
-        events = state.get("events", []) + [
-            {
-                "type": "complete",
-                "intent": intent,
-                "session_id": state["session_id"],
-            }
-        ]
-        return {**state, "events": events, "persisted": True}
+        get_stream_writer()({"type": "complete", "intent": intent, "session_id": state["session_id"]})
+        return {**state, "persisted": True}
 
     @staticmethod
     def _build_context(role: str, user_id: str | None) -> str:

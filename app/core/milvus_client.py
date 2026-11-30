@@ -25,7 +25,7 @@ class MilvusManager:
 
     def connect(self) -> bool:
         if not self._enabled:
-            logger.info("[Milvus] disabled (MILVUS_ENABLED=False); RAG will use SQLite LIKE fallback")
+            logger.info("[Milvus] disabled (MILVUS_ENABLED=False); RAG will use SQLite lexical search")
             return False
         try:
             from pymilvus import MilvusClient
@@ -34,7 +34,7 @@ class MilvusManager:
             logger.info(f"[Milvus] connected: {config.milvus_host}:{config.milvus_port}")
             return True
         except Exception as e:
-            logger.warning(f"[Milvus] connect failed, fallback to LIKE search: {e}")
+            logger.warning(f"[Milvus] connect failed, fallback to SQLite search: {e}")
             self._connected = False
             return False
 

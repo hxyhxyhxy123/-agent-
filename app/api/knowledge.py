@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-import os
+from uuid import uuid4
 from pathlib import Path
 
 import aiofiles
@@ -25,11 +25,18 @@ async def upload(file: UploadFile = File(...), collection: str = Form("customer_
     if collection not in COLLECTIONS:
         raise HTTPException(400, f"unknown collection: {collection}")
 
-    target = UPLOAD_DIR / file.filename
+    filename = Path(file.filename or "").name
+    if Path(filename).suffix.lower() not in {".md", ".txt"}:
+        raise HTTPException(422, "请上传 Markdown 或文本文件")
+    limit = 2 * 1024 * 1024
+    payload = await file.read(limit + 1)
+    if len(payload) > limit:
+        raise HTTPException(413, "单个文档上限为 2 MiB")
+    target = UPLOAD_DIR / (uuid4().hex + ".txt")
     async with aiofiles.open(target, "wb") as f:
-        await f.write(await file.read())
+        await f.write(payload)
 
-    text = target.read_text(encoding="utf-8", errors="ignore")
+    text = payload.decode("utf-8", errors="replace")
     chunks = _chunk(text, max_size=600, overlap=80)
     if not chunks:
         return {"ok": False, "message": "文档为空"}
@@ -37,9 +44,9 @@ async def upload(file: UploadFile = File(...), collection: str = Form("customer_
     rag_service.index_texts(
         collection=collection,
         texts=chunks,
-        metadatas=[{"source": file.filename} for _ in chunks],
+        metadatas=[{"source": filename} for _ in chunks],
     )
-    return {"ok": True, "filename": file.filename, "collection": collection, "chunks": len(chunks)}
+    return {"ok": True, "filename": filename, "collection": collection, "chunks": len(chunks)}
 
 
 @router.post("/knowledge/search")

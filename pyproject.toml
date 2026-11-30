@@ -1,6 +1,6 @@
 [project]
 name = "superbiz-agent"
-version = "2.0.0"
+version = "3.0.0"
 description = "SuperBiz - 多 Agent 电商运营与客服系统 (C 端顾客 + B 端商家双视角)"
 authors = [{name = "SuperBiz Team"}]
 readme = "README.md"
@@ -29,6 +29,9 @@ dependencies = [
     "pandas>=2.2.0",
     "openpyxl>=3.1.0",
     "tiktoken>=0.7.0",
+    "opentelemetry-sdk>=1.31,<2",
+    "opentelemetry-exporter-otlp-proto-http>=1.31,<2",
+    "pyjwt>=2.10,<3",
 ]
 
 [project.optional-dependencies]

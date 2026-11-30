@@ -14,6 +14,7 @@ from __future__ import annotations
 
 import asyncio
 import json
+from contextvars import ContextVar
 from abc import ABC, abstractmethod
 from typing import Any, AsyncGenerator
 
@@ -25,7 +26,7 @@ from app.core.llm_factory import make_llm
 AgentEvent = dict[str, Any]
 
 # A2A 防止循环用：每次 supervisor 入口会重置
-_DELEGATION_STACK: list[str] = []
+_DELEGATION_STACK: ContextVar[tuple[str, ...]] = ContextVar("delegation_stack", default=())
 _MAX_DELEGATION_DEPTH = 2
 
 
@@ -194,17 +195,17 @@ class BaseAgent(ABC):
     async def _delegate_to(self, target_name: str, sub_query: str,
                            messages: list) -> AsyncGenerator[AgentEvent, None]:
         """A2A 委托执行：调用对端 agent.run，把结果作为 SystemMessage 注入当前对话。"""
-        global _DELEGATION_STACK
+        stack = _DELEGATION_STACK.get()
 
-        if target_name in _DELEGATION_STACK:
-            err = f"检测到 A2A 循环：{' → '.join(_DELEGATION_STACK)} → {target_name}"
+        if target_name == self.name or target_name in stack:
+            err = f"检测到 A2A 循环：{' → '.join(stack)} → {target_name}"
             logger.warning(err)
             messages.append(SystemMessage(content=f"[A2A 失败] {err}"))
             yield {"type": "agent_response", "agent": self.name, "target": target_name,
                    "error": err}
             return
 
-        if len(_DELEGATION_STACK) >= _MAX_DELEGATION_DEPTH:
+        if len(stack) >= _MAX_DELEGATION_DEPTH:
             err = f"A2A 委托深度已达上限 {_MAX_DELEGATION_DEPTH}"
             logger.warning(err)
             messages.append(SystemMessage(content=f"[A2A 失败] {err}"))
@@ -224,7 +225,7 @@ class BaseAgent(ABC):
         yield {"type": "agent_call", "agent": self.name, "target": target_name,
                "query": sub_query}
 
-        _DELEGATION_STACK.append(self.name)
+        token = _DELEGATION_STACK.set((*stack, self.name))
         try:
             sub_result = await target.run(sub_query)
             sub_answer = sub_result.get("answer", "")
@@ -232,7 +233,7 @@ class BaseAgent(ABC):
             sub_answer = f"对端执行失败: {e}"
             logger.error(f"[A2A] {self.name} → {target_name} 失败: {e}")
         finally:
-            _DELEGATION_STACK.pop()
+            _DELEGATION_STACK.reset(token)
 
         preview = sub_answer if len(sub_answer) < 300 else sub_answer[:300] + "..."
         yield {"type": "agent_response", "agent": self.name, "target": target_name,
@@ -262,4 +263,4 @@ class BaseAgent(ABC):
 
 def reset_delegation_stack():
     """每次 supervisor 入口调用，避免请求间状态污染。"""
-    _DELEGATION_STACK.clear()
+    _DELEGATION_STACK.set(())

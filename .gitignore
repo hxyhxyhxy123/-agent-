@@ -88,3 +88,7 @@ dmypy.json
 
 # Ruff
 .ruff_cache/
+
+/backend-java/target/
+/backend-java/data/
+/ai-training/outputs/

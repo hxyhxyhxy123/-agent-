@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>售后服务 · SuperBiz</title>
+  <link rel="stylesheet" href="/static/styles.css">
+  <link rel="stylesheet" href="/static/returns.css">
+  <script defer src="/static/returns.js"></script>
+</head>
+<body>
+  <header><a href="/">SuperBiz</a><nav><a href="/">顾客助手</a><a href="/admin">商家后台</a></nav></header>
+  <main>
+    <h1>售后服务</h1>
+    <form id="access"><label>售后访问凭证<input type="password" id="credential" required autocomplete="off" placeholder="输入管理员签发的凭证"></label><button>进入工作台</button></form>
+    <p id="notice" role="status"></p>
+    <section id="desk" hidden>
+      <div class="toolbar"><strong id="identity"></strong><button id="refresh">刷新</button><button id="logout">退出</button></div>
+      <form id="prepare" hidden>
+        <h2>申请退货</h2>
+        <label>订单号<input id="order" required maxlength="80" placeholder="输入已签收订单号"></label>
+        <label>退货原因<select id="reason"><option value="quality">商品质量问题</option><option value="unwanted">不再需要</option></select></label>
+        <button>核对申请</button>
+      </form>
+      <form id="agentForm" hidden>
+        <h2>订单咨询</h2>
+        <label>问题<input id="question" maxlength="1600" required placeholder="查询订单 3000001 的状态"></label>
+        <label>运行时<select id="runtime"><option value="python">Python Agent</option><option value="java">Java Agent</option></select></label>
+        <button>查询</button><output id="agentAnswer"></output>
+      </form>
+      <form id="salesForm" hidden>
+        <h2>经营数据核对</h2>
+        <label>统计维度<select id="dimension"><option value="category">商品品类</option><option value="status">订单状态</option></select></label>
+        <button>查询订单金额</button>
+        <div id="salesResult" aria-live="polite"></div>
+      </form>
+      <div class="columns">
+        <section><h2 id="listTitle">我的工单</h2><div id="cases"></div></section>
+        <section><h2>工单详情</h2><div id="detail">选择工单查看处理记录。</div></section>
+      </div>
+    </section>
+  </main>
+</body>
+</html>

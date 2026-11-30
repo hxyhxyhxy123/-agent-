@@ -166,16 +166,17 @@ async def evaluate_router(cases: list[dict[str, Any]], mode: str) -> dict[str, A
     }
 
 
-def evaluate_rag(cases: list[dict[str, Any]], top_k: int) -> dict[str, Any]:
+def evaluate_rag(cases: list[dict[str, Any]], top_k: int, search=None) -> dict[str, Any]:
     from app.db.connection import get_connection
     from app.services.rag_service import rag_service
 
+    search = search or rag_service.search
     rows: list[dict[str, Any]] = []
     latencies: list[float] = []
 
     for case in cases:
         hits, latency, error = timed_call(
-            lambda c=case: rag_service.search(c["collection"], c["query"], top_k=top_k)
+            lambda c=case: search(c["collection"], c["query"], top_k=top_k)
         )
         hits = hits or []
         ranks: list[int] = []
@@ -217,7 +218,7 @@ def evaluate_rag(cases: list[dict[str, Any]], top_k: int) -> dict[str, Any]:
         first_line = next((line for line in content.splitlines() if line.startswith("商品：")), "")
         product_query = first_line.replace("商品：", "").strip() or content[:20]
         hits, latency, error = timed_call(
-            lambda: rag_service.search("product_descriptions", product_query, top_k=top_k)
+            lambda: search("product_descriptions", product_query, top_k=top_k)
         )
         hits = hits or []
         relevant_count = sum(1 for h in hits if product_query in h.get("content", ""))
@@ -255,14 +256,15 @@ def evaluate_rag(cases: list[dict[str, Any]], top_k: int) -> dict[str, Any]:
     }
 
 
-def evaluate_rag_negative(cases: list[dict[str, Any]], top_k: int) -> dict[str, Any]:
+def evaluate_rag_negative(cases: list[dict[str, Any]], top_k: int, search=None) -> dict[str, Any]:
     from app.services.rag_service import rag_service
 
+    search = search or rag_service.search
     rows: list[dict[str, Any]] = []
     latencies: list[float] = []
     for case in cases:
         hits, latency, error = timed_call(
-            lambda c=case: rag_service.search(c["collection"], c["query"], top_k=top_k)
+            lambda c=case: search(c["collection"], c["query"], top_k=top_k)
         )
         hits = hits or []
         forbidden = case.get("forbidden_any", [])
@@ -275,7 +277,7 @@ def evaluate_rag_negative(cases: list[dict[str, Any]], top_k: int) -> dict[str, 
             for idx, hit in enumerate(hits, 1)
             if any(token in hit.get("content", "") for token in forbidden)
         ]
-        ok = not leaked
+        ok = error is None and not leaked
         rows.append({
             "id": case["id"],
             "collection": case["collection"],
@@ -613,6 +615,7 @@ async def main() -> int:
     parser.add_argument("--cases", default=str(PROJECT_ROOT / "scripts" / "eval_cases.json"))
     parser.add_argument("--top-k", type=int, default=4)
     parser.add_argument("--router-mode", choices=["fallback", "llm", "skip"], default="fallback")
+    parser.add_argument("--compare-sqlite", action="store_true", help="Compare LIKE and FTS5 on identical evidence cases")
     parser.add_argument("--with-agent-e2e", action="store_true",
                         help="Run real in-process Supervisor streams; requires LLM access")
     parser.add_argument("--with-e2e", action="store_true",
@@ -637,6 +640,19 @@ async def main() -> int:
     report["router"] = await evaluate_router(cases.get("router", []), args.router_mode)
     report["rag"] = evaluate_rag(cases.get("rag", []), top_k=args.top_k)
     report["rag_negative"] = evaluate_rag_negative(cases.get("rag_negative", []), top_k=args.top_k)
+    if args.compare_sqlite:
+        from app.services.rag_service import rag_service
+        if not rag_service.has_fts:
+            parser.error("--compare-sqlite requires SQLite FTS5 support")
+        comparison = {}
+        for label, search in [("like", rag_service._sqlite_search), ("bm25", rag_service.search_sqlite)]:
+            metrics = evaluate_rag(cases["rag"], args.top_k, search=search)
+            comparison[label] = {
+                "positive": metrics,
+                "negative": evaluate_rag_negative(cases["rag_negative"], args.top_k, search=search),
+            }
+            print(f"{label}: {metrics['passed']}/{metrics['total']} · MRR {metrics['mrr']}")
+        report["sqlite_comparison"] = comparison
     report["tools"] = evaluate_tools()
     report["a2a_static"] = evaluate_a2a_static()
     if args.with_agent_e2e:

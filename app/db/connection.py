@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import os
 import sqlite3
 import threading
 from pathlib import Path
@@ -12,13 +13,13 @@ from app.db.schema import SCHEMA_STATEMENTS
 
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
 DB_DIR = PROJECT_ROOT / "data" / "db"
-DB_PATH = DB_DIR / "ecommerce.db"
+DB_PATH = Path(os.environ.get("SUPERBIZ_DB_PATH", DB_DIR / "ecommerce.db"))
 
 _local = threading.local()
 
 
 def _create_connection() -> sqlite3.Connection:
-    DB_DIR.mkdir(parents=True, exist_ok=True)
+    DB_PATH.parent.mkdir(parents=True, exist_ok=True)
     conn = sqlite3.connect(str(DB_PATH), check_same_thread=False, timeout=10.0)
     conn.row_factory = sqlite3.Row
     conn.execute("PRAGMA journal_mode = WAL;")
@@ -103,9 +104,13 @@ def _migrate_chat_history(conn: sqlite3.Connection) -> int:
 def init_database(seed_if_empty: bool = True) -> None:
     conn = get_connection()
     weekly_recreated = _migrate_weekly_report(conn)
-    for ddl in SCHEMA_STATEMENTS:
+    from app.services.returns import SCHEMA as return_schema
+    from app.services.commerce_gateway import CHECKPOINT_DDL, STEPS_DDL
+    for ddl in [*SCHEMA_STATEMENTS, *return_schema, CHECKPOINT_DDL, STEPS_DDL]:
         conn.execute(ddl)
     conn.commit()
+    from app.services.rag_service import rag_service
+    rag_service.initialize_sqlite()
     _migrate_chat_history(conn)
     logger.info(f"[DB] schema ready: {DB_PATH}")
 

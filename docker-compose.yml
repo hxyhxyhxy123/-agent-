@@ -13,8 +13,8 @@ services:
     volumes:
       - milvus_data:/var/lib/milvus
     ports:
-      - "19530:19530"
-      - "9091:9091"
+      - "127.0.0.1:19530:19530"
+      - "127.0.0.1:9091:9091"
     healthcheck:
       test: ["CMD", "curl", "-f", "http://localhost:9091/healthz"]
       interval: 30s
@@ -25,6 +25,11 @@ services:
   # SuperBiz 应用
   app:
     build: .
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:9900/ready"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
     container_name: superbiz-app
     depends_on:
       - milvus
@@ -34,7 +39,7 @@ services:
       MILVUS_ENABLED: "True"
       DASHSCOPE_API_KEY: ${DASHSCOPE_API_KEY}
     ports:
-      - "9900:9900"
+      - "127.0.0.1:9900:9900"
     volumes:
       - ./data:/app/data
       - ./uploads:/app/uploads

@@ -1,0 +1,11 @@
+CREATE TABLE products (product_id VARCHAR(64) PRIMARY KEY, product_name VARCHAR(256) NOT NULL, category VARCHAR(128) NOT NULL);
+CREATE TABLE inventory (product_id VARCHAR(64) PRIMARY KEY REFERENCES products(product_id), available INT NOT NULL);
+CREATE TABLE orders (order_id VARCHAR(80) PRIMARY KEY, user_id VARCHAR(80) NOT NULL, product_id VARCHAR(64) NOT NULL REFERENCES products(product_id), order_status VARCHAR(32) NOT NULL, amount DECIMAL(16,2) NOT NULL, quantity INT NOT NULL);
+CREATE INDEX idx_orders_owner ON orders(user_id,order_id);
+CREATE TABLE refund_requests (run_id VARCHAR(36) PRIMARY KEY, owner VARCHAR(80) NOT NULL, order_id VARCHAR(80) NOT NULL UNIQUE REFERENCES orders(order_id), reason VARCHAR(32) NOT NULL, status VARCHAR(32) NOT NULL, policy VARCHAR(40) NOT NULL, created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP NOT NULL);
+CREATE TABLE idempotency_records (owner VARCHAR(80) NOT NULL, request_key VARCHAR(96) NOT NULL, fingerprint CHAR(64) NOT NULL, run_id VARCHAR(36) NOT NULL, PRIMARY KEY(owner,request_key));
+CREATE TABLE audit_events (seq BIGINT AUTO_INCREMENT PRIMARY KEY, event_id VARCHAR(36) NOT NULL UNIQUE, run_id VARCHAR(36) NOT NULL, stage VARCHAR(32) NOT NULL, actor VARCHAR(80) NOT NULL, created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP NOT NULL, published INT DEFAULT 0 NOT NULL);
+CREATE INDEX idx_event_delivery ON audit_events(published,seq);
+CREATE TABLE notifications (event_id VARCHAR(36) PRIMARY KEY, run_id VARCHAR(36) NOT NULL, stage VARCHAR(32) NOT NULL);
+CREATE TABLE stream_offsets (consumer VARCHAR(80) PRIMARY KEY, last_id VARCHAR(64) NOT NULL);
+INSERT INTO stream_offsets VALUES ('notifications','0-0');

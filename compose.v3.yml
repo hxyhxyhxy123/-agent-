@@ -1,0 +1,77 @@
+name: superbiz-v3
+services:
+  mysql:
+    image: mysql:8.4
+    environment:
+      MYSQL_DATABASE: commerce
+      MYSQL_USER: commerce
+      MYSQL_PASSWORD: ${COMMERCE_DB_PASSWORD:?set COMMERCE_DB_PASSWORD}
+      MYSQL_RANDOM_ROOT_PASSWORD: "yes"
+    volumes:
+      - commerce_db:/var/lib/mysql
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h localhost --silent"]
+      interval: 5s
+      timeout: 3s
+      retries: 30
+  redis:
+    image: redis:7.4-alpine
+    command: ["redis-server","--appendonly","yes"]
+    volumes:
+      - event_stream:/data
+    healthcheck:
+      test: ["CMD","redis-cli","ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+  tracing:
+    image: jaegertracing/all-in-one:1.76.0
+    environment:
+      COLLECTOR_OTLP_ENABLED: "true"
+    ports:
+      - "127.0.0.1:16686:16686"
+  commerce:
+    build: ./backend-java
+    depends_on:
+      mysql: {condition: service_healthy}
+      redis: {condition: service_healthy}
+    environment:
+      COMMERCE_BIND: 0.0.0.0
+      COMMERCE_DB_URL: jdbc:mysql://mysql:3306/commerce?allowPublicKeyRetrieval=true&useSSL=false
+      COMMERCE_DB_USER: commerce
+      COMMERCE_DB_PASSWORD: ${COMMERCE_DB_PASSWORD}
+      SUPERBIZ_JWT_SECRET: ${SUPERBIZ_JWT_SECRET:?set SUPERBIZ_JWT_SECRET}
+      COMMERCE_REDIS: "true"
+      REDIS_HOST: redis
+      COMMERCE_OTLP: "true"
+      OTEL_EXPORTER_OTLP_TRACES_ENDPOINT: http://tracing:4318/v1/traces
+      COMMERCE_MODEL_ENABLED: ${COMMERCE_MODEL_ENABLED:-false}
+      DASHSCOPE_API_KEY: ${DASHSCOPE_API_KEY:-}
+    healthcheck:
+      test: ["CMD-SHELL","bash -ec 'exec 3<>/dev/tcp/127.0.0.1/8085; printf \"GET /actuator/health HTTP/1.0\\r\\n\\r\\n\" >&3; head -1 <&3 | grep 200'"]
+      interval: 10s
+      timeout: 3s
+      retries: 20
+  gateway:
+    build: .
+    depends_on:
+      commerce: {condition: service_healthy}
+    environment:
+      COMMERCE_URL: http://commerce:8085
+      SUPERBIZ_JWT_SECRET: ${SUPERBIZ_JWT_SECRET}
+      OTEL_EXPORTER_OTLP_TRACES_ENDPOINT: http://tracing:4318/v1/traces
+      DASHSCOPE_API_KEY: ${DASHSCOPE_API_KEY:-}
+      MILVUS_ENABLED: "false"
+    ports:
+      - "127.0.0.1:9900:9900"
+    volumes:
+      - gateway_db:/app/data/db
+    healthcheck:
+      test: ["CMD","curl","-fsS","http://localhost:9900/ready"]
+      interval: 10s
+      timeout: 3s
+      retries: 15
+volumes:
+  commerce_db:
+  event_stream:
+  gateway_db:

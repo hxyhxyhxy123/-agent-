@@ -1,0 +1,173 @@
+{
+  "backend": "http://127.0.0.1:50824",
+  "runtime_fixture_comparison": {
+    "python": [
+      {
+        "order": "3000001",
+        "expected": "Delivered",
+        "latency_ms": 116
+      },
+      {
+        "order": "3000002",
+        "expected": "unavailable",
+        "latency_ms": 52
+      }
+    ],
+    "java": [
+      {
+        "order": "3000001",
+        "expected": "Delivered",
+        "latency_ms": 411
+      },
+      {
+        "order": "3000002",
+        "expected": "unavailable",
+        "latency_ms": 74
+      }
+    ]
+  },
+  "synthetic_orders": 6,
+  "mcp_tools": [
+    "checkInventory",
+    "checkRefundEligibility",
+    "createRefundRequest",
+    "getOrder",
+    "searchProducts"
+  ],
+  "final_state": "approved",
+  "recovered_after_commit": true,
+  "event_count": 4,
+  "task_id": "b5f07027-08b5-4304-a69c-b01dd7439f64",
+  "trace_id": "dcb9499054999b9c93a5a1bea218d08c",
+  "mysql": "8.4.6",
+  "queue_messages": 8,
+  "notifications_after_redelivery": 4,
+  "model_fixture_rounds": [
+    "tool_calls",
+    "stop",
+    "tool_calls",
+    "stop",
+    "tool_calls",
+    "stop",
+    "tool_calls",
+    "stop",
+    "tool_calls",
+    "stop"
+  ],
+  "trace_spans": [
+    [
+      "commerce.http",
+      [
+        "superbiz-python"
+      ]
+    ],
+    [
+      "intake.prepare",
+      [
+        "superbiz-python"
+      ]
+    ],
+    [
+      "commerce.http",
+      [
+        "superbiz-python"
+      ]
+    ],
+    [
+      "returns.intake",
+      [
+        "superbiz-python"
+      ]
+    ],
+    [
+      "security filterchain before",
+      [
+        "superbiz-commerce"
+      ]
+    ],
+    [
+      "http post /api/v1/refunds",
+      [
+        "superbiz-commerce"
+      ]
+    ],
+    [
+      "authorize request",
+      [
+        "superbiz-commerce"
+      ]
+    ],
+    [
+      "secured request",
+      [
+        "superbiz-commerce"
+      ]
+    ],
+    [
+      "authenticate bearertoken",
+      [
+        "superbiz-commerce"
+      ]
+    ],
+    [
+      "security filterchain after",
+      [
+        "superbiz-commerce"
+      ]
+    ],
+    [
+      "http get /api/v1/refunds/{run}",
+      [
+        "superbiz-commerce"
+      ]
+    ],
+    [
+      "authorize request",
+      [
+        "superbiz-commerce"
+      ]
+    ],
+    [
+      "security filterchain before",
+      [
+        "superbiz-commerce"
+      ]
+    ],
+    [
+      "security filterchain after",
+      [
+        "superbiz-commerce"
+      ]
+    ],
+    [
+      "authenticate bearertoken",
+      [
+        "superbiz-commerce"
+      ]
+    ],
+    [
+      "secured request",
+      [
+        "superbiz-commerce"
+      ]
+    ]
+  ],
+  "mysql_capacity": {
+    "unique_synthetic_orders": 380000,
+    "matching_line_items": 380000,
+    "gross_order_amount_including_cancelled": "34390006.00",
+    "load_seconds": 13.29,
+    "single_local_http_request_ms": {
+      "category": 875,
+      "status": 777
+    }
+  },
+  "edge_workbench": [
+    "create",
+    "inspect_tool_trajectory",
+    "confirm",
+    "review",
+    "sales_evidence",
+    "customer_refresh"
+  ]
+}
