@@ -2,6 +2,7 @@ import unittest
 from dataclasses import replace
 
 from evidence_tasks import dataset, expert_answer, grade
+from holdout200 import heldout_cases
 from retail_env import World
 
 
@@ -19,6 +20,23 @@ class EvidenceTests(unittest.TestCase):
                 while w.end is None:
                     w.step(*w.expert())
                 self.assertTrue(all(grade(w, *expert_answer(w)).values()))
+
+    def test_fresh_holdout(self):
+        cases = heldout_cases()
+        self.assertEqual(len(cases), 200)
+        old_ids = {
+            oid for split in ("train", "dev", "test") for c in dataset(split) for oid in c.ids
+        }
+        current = {oid for c in cases for oid in c.ids}
+        self.assertEqual(len(current), 400)
+        self.assertTrue(old_ids.isdisjoint(current))
+        for label in ("report", "deny", "ask", "apply"):
+            self.assertEqual(sum(c.expected == label for c in cases), 50)
+        for c in cases:
+            w = World(c)
+            while w.end is None:
+                w.step(*w.expert())
+            self.assertTrue(all(grade(w, *expert_answer(w)).values()))
 
     def test_timeout_is_not_support(self):
         c = replace(next(c for c in dataset("dev") if c.expected == "report"), timeout=True)

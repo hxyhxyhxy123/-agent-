@@ -37,6 +37,7 @@ class Policy:
         ).to(device)
         lm.requires_grad_(False)
         self.base_count = lm.num_parameters()
+        self.model_id = Path(path).name
         for layer in lm.model.layers:
             for name in ("q_proj", "v_proj"):
                 setattr(layer.self_attn, name, LowRank(getattr(layer.self_attn, name)))

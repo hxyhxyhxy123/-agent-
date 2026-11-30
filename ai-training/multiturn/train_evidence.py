@@ -133,9 +133,9 @@ def supervised(policy, tasks):
             print("sft", step + 1, loss.item(), flush=True)
 
 
-def training_batches(tasks):
+def training_batches(tasks, seed=SEED):
     classes = [[c for c in tasks if c.expected == name] for name in OUTCOMES]
-    rng = random.Random(SEED)
+    rng = random.Random(seed)
     for group in classes:
         rng.shuffle(group)
     return [[c for group in classes for c in group[start : start + 2]] for start in range(0, 64, 2)]
@@ -184,12 +184,17 @@ def policy_update(policy, optimizer, scheduler, records, rows):
     return variable
 
 
-def main(model, out, command, explore_from=None):
-    torch.manual_seed(SEED)
-    random.seed(SEED)
+def main(model, out, command, explore_from=None, seed=SEED):
+    torch.manual_seed(seed)
+    random.seed(seed)
     torch.set_num_threads(2)
     train, dev, test = [dataset(s) for s in ("train", "dev", "test")]
     policy = EvidencePolicy(model, "cuda")
+    if command == "sft":
+        out.mkdir(parents=True, exist_ok=False)
+        supervised(policy, train)
+        torch.save(policy.weights(), out / "sft.pt")
+        return
     if explore_from is not None:
         train = alternative_train(train)
     opt = torch.optim.AdamW(policy.params.values(), lr=0.00004)
@@ -199,8 +204,8 @@ def main(model, out, command, explore_from=None):
         manifest = {
             "variant": "explore" if explore_from else "standard",
             "rollout_temperature": 1.6 if explore_from else 1.0,
-            "model": "Qwen2.5-0.5B-Instruct",
-            "seed": SEED,
+            "model": policy.model_id,
+            "seed": seed,
             "gpu": torch.cuda.get_device_name(),
             "base_parameters": policy.base_count,
             "adapter_parameters": sum(p.numel() for p in policy.params.values()),
@@ -235,11 +240,18 @@ def main(model, out, command, explore_from=None):
         torch.set_rng_state(ck["cpu_rng"])
         torch.cuda.set_rng_state(ck["gpu_rng"])
         random.setstate(ck["python_rng"])
+        manifest = json.loads((out / "manifest.json").read_text())
+        if (
+            manifest["seed"] != seed
+            or manifest["base_parameters"] != policy.base_count
+            or manifest["variant"] != ("explore" if explore_from else "standard")
+        ):
+            raise ValueError("Resume configuration differs from stage A")
         assert ck["completed"] == 16 and scheduler.last_epoch == 32
         print("restored at 16 batches / 32 optimizer steps", flush=True)
         start, stop = 16, 32
     policy.temperature = 1.6 if explore_from is not None else 1.0
-    batches = training_batches(train)
+    batches = training_batches(train, seed)
     for i in range(start, stop):
         sampling = [c for c in batches[i] for _ in range(GROUP)]
         rows, records = episodes(policy, sampling)
@@ -294,9 +306,10 @@ def main(model, out, command, explore_from=None):
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
-    parser.add_argument("command", choices=["stage-a", "stage-b"])
+    parser.add_argument("command", choices=["sft", "stage-a", "stage-b"])
     parser.add_argument("--model", required=True)
     parser.add_argument("--out", type=Path, required=True)
     parser.add_argument("--explore-from", type=Path)
+    parser.add_argument("--seed", type=int, default=SEED)
     cfg = parser.parse_args()
-    main(cfg.model, cfg.out, cfg.command, cfg.explore_from)
+    main(cfg.model, cfg.out, cfg.command, cfg.explore_from, cfg.seed)
